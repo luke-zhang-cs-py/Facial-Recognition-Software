@@ -359,7 +359,7 @@ def _delaunay_edges(pts, w, h):
     return [((int(a[0]), int(a[1])), (int(b[0]), int(b[1]))) for a, b in edges]
 
 
-def draw(frame, points, colour=(151, 200, 144), edge=(7, 9, 17)):
+def draw(frame, points, colour=(151, 200, 144), edge=None):
     """One colour, every point connected, whole face outlined.
 
     Three layers, all in the same colour and separated by weight instead of
@@ -368,9 +368,10 @@ def draw(frame, points, colour=(151, 200, 144), edge=(7, 9, 17)):
     differently made the overlay look like a diagram of something else; the
     state of the capture is already carried by which colour is passed in.
 
-    The contour and features are drawn over a 3px `edge` (the app's
-    --overlay-stage, near black), so the muted state colour stays visible
-    against a pale background as well as a dark one.
+    Given an `edge` colour, the contour and features are drawn over a 3px
+    line of it first. The live camera passes its OUTLINE (--overlay-stage,
+    near black), so the muted state colour stays visible against a pale
+    background as well as a dark one; without one, only `colour` is used.
     """
     if points is None or len(points) < POINT_COUNT:
         return
@@ -386,7 +387,7 @@ def draw(frame, points, colour=(151, 200, 144), edge=(7, 9, 17)):
     # 2 and 3. the face contour, closed across the forehead, and the
     # individual features, so they stay legible through the mesh
     contour = outline(points)
-    for ink, weight in ((edge, 3), (colour, 1)):
+    for ink, weight in ((edge, 3), (colour, 1)) if edge else ((colour, 1),):
         if contour is not None:
             cv2.polylines(frame, [contour], True, ink, weight, cv2.LINE_AA)
         for name, idx in PARTS.items():

@@ -643,7 +643,7 @@ class CameraManager:
         pts68 = face.get("points68")
         if pts68 is not None:
             # One colour for the whole mesh; which colour is the capture state.
-            facelandmarks.draw(frame, pts68, colour)
+            facelandmarks.draw(frame, pts68, colour, edge=OUTLINE)
         elif pts:
             p = [(int(round(a)), int(round(b))) for a, b in pts]
             right_eye, left_eye, nose, mouth_r, mouth_l = p

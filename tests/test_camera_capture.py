@@ -389,7 +389,7 @@ def test_the_mesh_is_drawn_when_the_fit_succeeded(manager, blank_frame,
     five-dot fallback, and the colour carries the capture state."""
     drawn = []
     monkeypatch.setattr(camera.facelandmarks, "draw",
-                        lambda frame, pts, colour: drawn.append(colour))
+                        lambda frame, pts, colour, edge: drawn.append((colour, edge)))
     face = {"box": (200, 150, 200, 200),
             "landmarks": [[250, 210], [350, 210], [300, 260],
                           [265, 310], [335, 310]],
@@ -397,7 +397,8 @@ def test_the_mesh_is_drawn_when_the_fit_succeeded(manager, blank_frame,
 
     manager._draw_face(blank_frame, face, camera.GREEN)
 
-    assert drawn == [camera.GREEN], "the mesh was not drawn in the state colour"
+    assert drawn == [(camera.GREEN, camera.OUTLINE)], (
+        "the mesh was not drawn in the state colour over the outline")
 
 
 def test_a_failed_landmark_fit_is_not_fatal(manager, blank_frame, monkeypatch):

@@ -449,7 +449,7 @@ var MODULES = [
   { name: 'analysis/analytics.py',          lines: 778, stmts: 283, missed:  0, does: 'dataset-wide enrollment quality and threshold sweeps' },
   { name: 'pipeline/traits.py',             lines: 566, stmts: 215, missed:  0, does: 'per-face quality, pose, embedding and demographics' },
   { name: 'analysis/fairness_benchmark.py', lines: 337, stmts: 186, missed:  0, does: 'the stratified FairFace run; its statistics and main() are tested on a tiny labelled corpus' },
-  { name: 'pipeline/landmarks.py',          lines: 407, stmts: 186, missed:  0, does: 'the face mesh, and the overlay drawn on the frame' },
+  { name: 'pipeline/landmarks.py',          lines: 408, stmts: 186, missed:  0, does: 'the face mesh, and the overlay drawn on the frame' },
   { name: 'app.py',                         lines: 386, stmts: 183, missed:  0, does: 'the Flask UI; fifteen endpoints, loopback only' },
   { name: 'tools/refresh_figures.py',       lines: 352, stmts: 176, missed:  0, does: 'measures and rewrites the figures on this page; tested against a miniature page' },
   { name: 'cli/seed_demo.py',               lines: 325, stmts: 167, missed:  0, does: 'enrolls faces from LFW for testing; the parquet read is tested on a tiny corpus built at test time' },
@@ -539,7 +539,7 @@ var TESTS = [
   { file: 'test_cov_analytics_golden.py',   n:  2, of: 'that splitting summarize_user and lbph_analysis changed nothing, against output captured before the split' }
 ];
 
-var TEST_LINES = 14794;
+var TEST_LINES = 14795;
 
 /* Which interpreter produced the statement counts above. It matters: coverage
  * counts a `with` block or a multi-line call differently between versions, so

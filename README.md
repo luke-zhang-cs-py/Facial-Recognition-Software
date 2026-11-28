@@ -9,7 +9,7 @@ and logs each one to SQLite. Nothing leaves the machine.
 
 ### ▶ [Point your own webcam at it →](https://luke-zhang-cs-py.github.io/Facial-Recognition-Software/camera/) · [or drive the same rules with sliders →](https://luke-zhang-cs-py.github.io/Facial-Recognition-Software/app/)
 
-![A face tracked live: the mesh follows it in, the instruction changes from No face detected to Move closer to Head upright to Ready, then a second person appears and the verdict becomes One person only](docs/demo.gif)
+![A face tracked live: the mesh follows it in, the instruction changes from No face detected to Move closer to Head upright to Open your eyes, a second person appears and the verdict becomes One person only, then Ready](docs/demo.gif)
 
 *Tracked live, judged live. The mesh is MediaPipe's; the instruction, checklist
 and priority chain are this project's `pipeline/guidance.py` — fourteen rules in
@@ -17,8 +17,8 @@ a fixed order, of which only the first to fire is shown, so a person gets one
 thing to do instead of a list. `tools/build_static.py` refuses to publish the
 JavaScript if it disagrees with the Python.*
 
-> **The recording** handed a still photograph to the browser as if it were a
-> camera, and paints the frame over *after* the measurements are read — so the
+> **The recording** handed still photographs (the LFW `[demo]` samples the app
+> is seeded with) to the browser as if they were a camera, and paints the frame over *after* the measurements are read — so the
 > GIF carries the tracking and nobody's face. Open the page and it is your own
 > camera; no frame leaves the tab.
 

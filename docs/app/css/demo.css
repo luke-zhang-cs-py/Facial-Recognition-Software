@@ -13,11 +13,19 @@
  */
 :root {
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-7: 28px; --space-9: 36px;
-  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Self-hosted (css/fonts.css): no font request leaves the page. Display
+     is Bricolage Grotesque at 200 or 800 only. */
+  --font-display: "Bricolage Grotesque", sans-serif;
+  --font-sans: "IBM Plex Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+  /* The shared scale (each step 3x the one below); the numbered steps are
+     this page's own dense sizes. */
+  --text-sm: 13px; --text-base: 16px; --text-xl: 48px; --text-display: clamp(64px, 14vw, 144px);
   --text-1: 10px; --text-2: 10.5px; --text-3: 11px; --text-4: 11.5px; --text-5: 12px; --text-6: 12.5px; --text-7: 13px; --text-8: 13.5px; --text-9: 14px; --text-10: 15px; --text-11: 19px; --text-13: 26px;
   --leading-body: 1.55; --leading-tight: 1.15;
-  --weight-regular: 400; --weight-medium: 500; --weight-semibold: 600; --weight-heading: 620; --weight-display: 640; --weight-strong: 650; --weight-bold: 700;
+  --weight-regular: 400; --weight-medium: 400; --weight-semibold: 600; --weight-heading: 600; --weight-strong: 600; --weight-bold: 600;
+  /* Display type only: Bricolage at its two extremes. Plex carries 400 and 600. */
+  --weight-display-light: 200; --weight-display: 800;
   --tracking-caps: 0.06em; --tracking-label: 0.05em;
   --radius-xs: 4px; --radius-sm: 6px; --radius-md: 8px; --radius-full: 999px;
 }
@@ -43,14 +51,17 @@ code { font-family: var(--font-mono); }
 .themeBtn {
   flex: none; font: inherit; font-size: var(--text-5); cursor: pointer;
   padding: var(--space-1) var(--space-3); border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-border-control);
   background: var(--color-surface-subtle); color: var(--color-text-primary);
 }
 .themeBtn:hover { border-color: var(--color-accent); }
 .themeBtn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-.pageHead h1 { font-size: var(--text-13); margin: 0; font-weight: var(--weight-strong); }
+.pageHead h1 {
+  font-family: var(--font-display); font-size: var(--text-xl); line-height: 1; margin: 0;
+  font-weight: var(--weight-display); letter-spacing: -0.01em;
+}
 .pageHead em {
-  display: block; font-style: normal; font-size: var(--text-10);
+  display: block; font-family: var(--font-sans); font-style: normal; font-size: var(--text-10); letter-spacing: 0; line-height: var(--leading-body);
   color: var(--color-text-muted); font-weight: var(--weight-regular); margin-top: var(--space-1);
 }
 
@@ -78,9 +89,9 @@ main { max-width: 1180px; margin: 0 auto; }
   padding: var(--space-4) var(--space-5) var(--space-4);
   margin-bottom: var(--space-4);
 }
-.panel h2 { font-size: var(--text-11); margin: 0 0 var(--space-2); font-weight: var(--weight-strong); }
+.panel h2 { font-family: var(--font-display); font-size: var(--text-11); margin: 0 0 var(--space-2); font-weight: var(--weight-display); }
 .panel h2 .src {
-  font-size: var(--text-7); font-weight: var(--weight-regular); color: var(--color-text-subtle);
+  font-size: var(--text-sm); font-weight: var(--weight-regular); color: var(--color-text-subtle);
   font-family: var(--font-mono);
   margin-left: var(--space-2);
 }
@@ -116,11 +127,11 @@ label.slider span { display: block; margin-bottom: 2px; }
 label.slider input[type=range] { width: 100%; vertical-align: middle; }
 label.slider output {
   display: inline-block; min-width: 56px; color: var(--color-text-primary);
-  font-variant-numeric: tabular-nums; font-size: var(--text-5);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: var(--text-5);
 }
 label.textRow input[type=text] {
   width: 100%; margin-top: var(--space-1); padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--color-border-strong); border-radius: var(--radius-xs);
+  border: 1px solid var(--color-border-control); border-radius: var(--radius-xs);
   background: var(--color-surface-subtle); color: var(--color-text-primary);
 }
 .hint { color: var(--color-text-subtle); }
@@ -130,13 +141,13 @@ label.textRow input[type=text] {
 .presets { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .presets button, .jump button {
   font: inherit; font-size: var(--text-5); padding: var(--space-1) var(--space-3); cursor: pointer;
-  border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-control); border-radius: var(--radius-sm);
   background: var(--color-surface-subtle); color: var(--color-text-primary);
 }
 .presets button:hover, .jump button:hover { border-color: var(--color-accent); }
 
 /* --------------------------------------------------------------- results */
-.results h3 { font-size: var(--text-10); margin: var(--space-4) 0 var(--space-1); font-weight: var(--weight-heading); }
+.results h3 { font-family: var(--font-display); font-size: var(--text-10); margin: var(--space-4) 0 var(--space-1); font-weight: var(--weight-display); }
 .results h3:first-of-type { margin-top: 0; }
 .sub { font-size: var(--text-6); color: var(--color-text-subtle); margin: 0 0 var(--space-2); max-width: 74ch; }
 .sub2 { font-size: var(--text-5); font-weight: var(--weight-regular); color: var(--color-text-subtle); }
@@ -154,13 +165,13 @@ label.textRow input[type=text] {
   font-size: var(--text-3); text-transform: uppercase; letter-spacing: var(--tracking-caps);
   color: var(--color-text-muted); grid-row: 1;
 }
-.verdict strong { font-size: var(--text-11); grid-row: 1; }
+.verdict strong { font-family: var(--font-display); font-size: var(--text-11); font-weight: var(--weight-display); grid-row: 1; }
 .verdictDetail {
   grid-column: 1 / -1; font-size: var(--text-7); color: var(--color-text-muted);
 }
 .verdictReady {
   grid-column: 1 / -1; font-size: var(--text-4); color: var(--color-text-subtle);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
 }
 
 .chain, .checklist { list-style: none; margin: 0; padding: 0; }
@@ -169,7 +180,7 @@ label.textRow input[type=text] {
   gap: var(--space-2); align-items: baseline;
   padding: var(--space-1) var(--space-2); border-radius: var(--radius-xs); font-size: var(--text-6);
 }
-.chainRank { color: var(--color-text-subtle); font-variant-numeric: tabular-nums; }
+.chainRank { color: var(--color-text-subtle); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .chainName {
   font-family: var(--font-mono);
   font-size: var(--text-5);
@@ -204,7 +215,7 @@ label.textRow input[type=text] {
 .pick { font-size: var(--text-7); color: var(--color-text-muted); }
 .pick select {
   font: inherit; margin-left: var(--space-2); padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--color-border-strong); border-radius: var(--radius-xs);
+  border: 1px solid var(--color-border-control); border-radius: var(--radius-xs);
   background: var(--color-surface-subtle); color: var(--color-text-primary);
 }
 .jump { font-size: var(--text-5); color: var(--color-text-subtle); display: flex;
@@ -219,7 +230,10 @@ label.textRow input[type=text] {
   display: flex; flex-direction: column; gap: 2px;
 }
 .tileLabel { font-size: var(--text-4); color: var(--color-text-subtle); }
-.tileValue { font-size: var(--text-13); font-weight: var(--weight-display); line-height: var(--leading-tight); }
+.tileValue {
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  font-size: var(--text-13); font-weight: var(--weight-semibold); line-height: var(--leading-tight);
+}
 .tileValue.small { font-size: var(--text-11); }
 .tileNote { font-size: var(--text-4); color: var(--color-text-subtle); }
 
@@ -247,7 +261,7 @@ label.textRow input[type=text] {
 .grid { stroke: var(--color-grid); stroke-width: 1; }
 .baseline { stroke: var(--color-border-strong); stroke-width: 1; }
 .tick { fill: var(--color-text-subtle); font-size: var(--text-1);
-        font-variant-numeric: tabular-nums; }
+        font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .axisName { fill: var(--color-text-subtle); font-size: var(--text-2); }
 .series { fill: none; stroke: var(--color-accent); stroke-width: 2;
           stroke-linejoin: round; }
@@ -257,7 +271,7 @@ label.textRow input[type=text] {
 .target { stroke: var(--color-text-subtle); stroke-width: 1; stroke-dasharray: 4 3; }
 .targetLabel { fill: var(--color-text-subtle); font-size: var(--text-1); }
 .pointLabel { fill: var(--color-text-primary); font-size: var(--text-3); font-weight: var(--weight-semibold);
-              font-variant-numeric: tabular-nums; }
+              font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .unreachable { fill: var(--color-danger-subtle); }
 .edgeLine { stroke: var(--color-danger); stroke-width: 1.5;
             stroke-dasharray: 3 2; }
@@ -273,7 +287,7 @@ label.textRow input[type=text] {
 }
 .riskTable th { color: var(--color-text-subtle); font-weight: var(--weight-medium);
                 border-bottom: 1px solid var(--color-border); }
-.riskTable td.num { font-variant-numeric: tabular-nums; }
+.riskTable td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .riskTable tr.chosen td { color: var(--color-text-primary); font-weight: var(--weight-strong); }
 
 .caveat { font-size: var(--text-6); color: var(--color-text-subtle); max-width: 88ch; margin: 0; }

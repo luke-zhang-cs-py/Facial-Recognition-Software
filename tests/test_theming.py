@@ -92,9 +92,11 @@ _PLAIN = ("bg", "surface", "surface-subtle")
 APP_TEXT = (
     [(fg, bg) for fg in ("text-primary", "text-muted", "text-subtle", "accent")
      for bg in _PLAIN]
-    # the chosen rule in the camera chain, and the app's soft buttons
+    # the chosen rule in the camera chain (its tag in text-muted), and the
+    # app's soft buttons (accent-hover ink: accent itself is 4.39:1 on the
+    # light tint, so no stylesheet sets accent or text-subtle on it)
     + [(fg, "accent-subtle") for fg in ("text-primary", "text-muted",
-                                        "text-subtle", "accent")]
+                                        "accent-hover")]
     # the go button, at rest and hovered
     + [("text-on-accent", "accent"), ("text-on-accent", "accent-hover")]
     # status text on panels and on its own tint (tags, pills, chips, errors)
@@ -107,8 +109,11 @@ APP_TEXT = (
     + [("text-muted", "grid")]
 )
 APP_UI = (
-    # form fields and buttons; the chart series and focus rings; the edge line
-    [("border-strong", bg) for bg in _PLAIN]
+    # form-field and button edges, on the page, a panel and their own
+    # surface-subtle fill; the strong rules and chart baseline (on bg and
+    # panels only); the chart series and focus rings; the edge line
+    [("border-control", bg) for bg in _PLAIN]
+    + [("border-strong", bg) for bg in ("bg", "surface")]
     + [("accent", bg) for bg in _PLAIN]
     + [("danger", "surface")]
 )

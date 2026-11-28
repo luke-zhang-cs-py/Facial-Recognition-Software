@@ -281,7 +281,7 @@ function renderReport(rep) {
           <tr><th>check</th><th>result</th><th>disparity</th></tr>
           ${rep.fairness.checks.map((c) => `<tr class="${c.disparity > 1.25 ? 'cur' : 'rec'}">
             <td>${esc(c.name)}</td><td>${c.value}</td><td>${c.disparity.toFixed(2)}x</td></tr>
-            <tr><td colspan="3" style="color:var(--muted);font-size:10.5px;padding-top:0;">
+            <tr><td colspan="3" style="color:var(--color-text-subtle);font-size:var(--text-2);padding-top:0;">
             ${c.detail}</td></tr>`).join('')}
         </table>
       </div>

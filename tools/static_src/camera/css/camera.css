@@ -15,13 +15,21 @@
   /* Behind the video, in both themes: the camera frame and the overlay drawn on
      it (js/camera.js) are the same picture whichever theme the page is in,
      so this is not a theme colour. */
-  --stage-bg: #000;
+  --stage-bg: #110907;   /* the app's --overlay-stage: the dark theme's terracotta, near black */
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-7: 28px; --space-8: 32px; --space-9: 36px;
-  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Self-hosted (css/fonts.css): no font request leaves the page. Display
+     is Bricolage Grotesque at 200 or 800 only. */
+  --font-display: "Bricolage Grotesque", sans-serif;
+  --font-sans: "IBM Plex Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+  /* The shared scale (each step 3x the one below); the numbered steps are
+     this page's own dense sizes. */
+  --text-sm: 13px; --text-base: 16px; --text-xl: 48px; --text-display: clamp(64px, 14vw, 144px);
   --text-1: 10px; --text-3: 11px; --text-5: 12px; --text-7: 13px; --text-9: 14px; --text-10: 15px; --text-11: 19px; --text-12: 21px; --text-13: 26px;
   --leading-body: 1.55; --leading-tight: 1.15;
-  --weight-regular: 400; --weight-medium: 500; --weight-semibold: 600; --weight-heading: 620; --weight-display: 640; --weight-strong: 650; --weight-bold: 700;
+  --weight-regular: 400; --weight-medium: 400; --weight-semibold: 600; --weight-heading: 600; --weight-strong: 600; --weight-bold: 600;
+  /* Display type only: Bricolage at its two extremes. Plex carries 400 and 600. */
+  --weight-display-light: 200; --weight-display: 800;
   --tracking-caps: 0.06em; --tracking-label: 0.05em;
   --radius-xs: 4px; --radius-sm: 6px; --radius-md: 8px; --radius-full: 999px;
 }
@@ -47,14 +55,17 @@ code { font-family: var(--font-mono); }
 .themeBtn {
   flex: none; font: inherit; font-size: var(--text-5); cursor: pointer;
   padding: var(--space-1) var(--space-3); border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-border-control);
   background: var(--color-surface-subtle); color: var(--color-text-primary);
 }
 .themeBtn:hover { border-color: var(--color-accent); }
 .themeBtn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-.pageHead h1 { font-size: var(--text-13); margin: 0; font-weight: var(--weight-strong); }
+.pageHead h1 {
+  font-family: var(--font-display); font-size: var(--text-xl); line-height: 1; margin: 0;
+  font-weight: var(--weight-display); letter-spacing: -0.01em;
+}
 .pageHead em {
-  display: block; font-style: normal; font-size: var(--text-10);
+  display: block; font-family: var(--font-sans); font-style: normal; font-size: var(--text-10); letter-spacing: 0; line-height: var(--leading-body);
   color: var(--color-text-muted); font-weight: var(--weight-regular); margin-top: var(--space-1);
 }
 
@@ -89,9 +100,9 @@ main { max-width: 1180px; margin: 0 auto; }
   padding: var(--space-4) var(--space-5) var(--space-4);
   margin: 0 0 var(--space-4);
 }
-.panel h2 { font-size: var(--text-11); margin: 0 0 var(--space-2); font-weight: var(--weight-heading); }
+.panel h2 { font-family: var(--font-display); font-size: var(--text-11); margin: 0 0 var(--space-2); font-weight: var(--weight-display); }
 .panel h3 {
-  font-size: var(--text-7); margin: var(--space-4) 0 var(--space-2); font-weight: var(--weight-heading);
+  font-family: var(--font-display); font-size: var(--text-7); margin: var(--space-4) 0 var(--space-2); font-weight: var(--weight-display);
   text-transform: uppercase; letter-spacing: var(--tracking-label); color: var(--color-text-subtle);
 }
 .panel h3 .src, .panel h2 .src {
@@ -117,7 +128,7 @@ main { max-width: 1180px; margin: 0 auto; }
 }
 .btn {
   font: inherit; padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); cursor: pointer;
-  border: 1px solid var(--color-border); background: var(--color-surface-subtle); color: var(--color-text-primary);
+  border: 1px solid var(--color-border-control); background: var(--color-surface-subtle); color: var(--color-text-primary);
 }
 .btn--go { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-text-on-accent); }
 .btn--go:hover:not(:disabled) { background: var(--color-accent-hover); border-color: var(--color-accent-hover); }
@@ -128,7 +139,7 @@ main { max-width: 1180px; margin: 0 auto; }
 .status--busy { color: var(--color-warning); }
 .fps {
   font-size: var(--text-5); color: var(--color-text-subtle);
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
 }
 
 /* ------------------------------------------------------------------- live */
@@ -164,7 +175,7 @@ main { max-width: 1180px; margin: 0 auto; }
 .sev--ok { background: var(--color-success); }
 .sev--warn { background: var(--color-warning); }
 .sev--block { background: var(--color-danger); }
-.msg { font-size: var(--text-12); font-weight: var(--weight-display); margin: var(--space-2) 0 0; }
+.msg { font-family: var(--font-display); font-size: var(--text-12); font-weight: var(--weight-display); margin: var(--space-2) 0 0; }
 .det { font-size: var(--text-7); color: var(--color-text-muted); margin: var(--space-2) 0 0; }
 
 /* -------------------------------------------------------------- checklist */
@@ -201,6 +212,9 @@ main { max-width: 1180px; margin: 0 auto; }
   float: right; font-size: var(--text-1); text-transform: uppercase;
   letter-spacing: var(--tracking-label); color: var(--color-text-subtle);
 }
+/* The tag takes the chosen row's ink: text-subtle on accent-subtle is under
+   4.5:1 in the light theme. */
+.rule--chosen .rule__tag { color: var(--color-text-muted); }
 .rule--clear { color: var(--color-success); }
 
 /* -------------------------------------------------------- provenance table */
@@ -249,7 +263,7 @@ main { max-width: 1180px; margin: 0 auto; }
 .features li {
   border-top: 1px solid var(--color-grid); padding-top: var(--space-2);
 }
-.features b { display: block; font-size: var(--text-9); font-weight: var(--weight-display); }
+.features b { display: block; font-family: var(--font-display); font-size: var(--text-9); font-weight: var(--weight-display); }
 .features p {
   margin: var(--space-1) 0 0; font-size: var(--text-7); color: var(--color-text-muted); max-width: none;
 }

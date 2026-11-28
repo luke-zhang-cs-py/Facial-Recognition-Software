@@ -469,7 +469,7 @@ def test_the_camera_page_shares_the_checked_port(written):
     camera = bs.collect_camera(written)
     for name in bs.SHARED_WITH_CAMERA:
         assert camera[name] is written[name]
-    assert bs.check_camera_shares_the_checked_port(written, camera) == 4
+    assert bs.check_camera_shares_the_checked_port(written, camera) == 5
     assert "'%s'" % bs.VISION_MODULE in camera["js/camera.js"]
     assert "@MODEL_URL@" not in camera["js/camera.js"]
     assert '<script type="module" src="js/camera.js">' in camera["index.html"]
@@ -529,16 +529,26 @@ def test_an_unknown_option_is_refused():
     assert "unknown option '--skip-checks'" in str(stop.value)
 
 
+def is_font(name):
+    """The font files and licences, which the build copies as bytes."""
+    return name.startswith(bs.FONT_DIR + "/")
+
+
 def published(folder):
-    """Every file under docs/<folder>, as text with LF endings."""
+    """Every file under docs/<folder>: text with LF endings, and the font
+    directory as the bytes the build copied."""
     base = os.path.join(ROOT, "docs", folder)
     out = {}
     for here, _dirs, names in os.walk(base):
         for name in names:
             path = os.path.join(here, name)
+            key = os.path.relpath(path, base).replace(os.sep, "/")
+            if is_font(key):
+                with open(path, "rb") as handle:
+                    out[key] = handle.read()
+                continue
             with io.open(path, encoding="utf-8", newline="") as handle:
-                out[os.path.relpath(path, base).replace(os.sep, "/")] = (
-                    handle.read().replace("\r\n", "\n"))
+                out[key] = handle.read().replace("\r\n", "\n")
     return out
 
 
@@ -546,8 +556,12 @@ def built(folder):
     out = {}
     for path in folder.rglob("*"):
         if path.is_file():
+            key = path.relative_to(folder).as_posix()
+            if is_font(key):
+                out[key] = path.read_bytes()
+                continue
             with io.open(str(path), encoding="utf-8", newline="") as handle:
-                out[path.relative_to(folder).as_posix()] = handle.read()
+                out[key] = handle.read()
     return out
 
 
@@ -558,8 +572,10 @@ def test_the_published_demo_is_what_the_build_writes_today(written):
     numbers; this is the only check that notices. No browser is needed: the
     files are compared, not run."""
     rebuild = "is stale: run `python tools/build_static.py` and commit docs/"
-    assert published("app") == written, "docs/app " + rebuild
-    assert published("camera") == bs.collect_camera(written), (
+    fonts = bs.collect_fonts()
+    assert fonts, "no font files to publish"
+    assert published("app") == dict(written, **fonts), "docs/app " + rebuild
+    assert published("camera") == dict(bs.collect_camera(written), **fonts), (
         "docs/camera " + rebuild)
 
 
@@ -578,12 +594,14 @@ def test_a_proven_build_writes_exactly_the_published_demo(browser, tmp_path,
     bs.main(["build_static.py", "--prove"])
     out = capsys.readouterr().out
 
-    assert built(app) == written
-    assert built(camera) == bs.collect_camera(written)
+    fonts = bs.collect_fonts()
+    assert built(app) == dict(written, **fonts)
+    assert built(camera) == dict(bs.collect_camera(written), **fonts)
     assert "the 1% recommendation stops being reachable at 1,646 people" in out
     assert "all %d caught" % len(bs.SABOTAGE) in out
     assert "removed stale %s" % os.path.join("js", "renamed.js") in out
-    assert "4 files shared byte-for-byte with docs/app" in out
+    assert "5 files shared byte-for-byte with docs/app" in out
+    assert "%d font files and licences in css/fonts/ of each" % len(fonts) in out
     assert "tasks-vision@%s" % bs.VISION_VERSION in out
     assert browser.closed
 
@@ -607,4 +625,4 @@ def test_a_build_without_prove_checks_once_and_writes(browser, tmp_path,
     out = capsys.readouterr().out
     assert "proving" not in out
     assert len(browser.pages) == 1, "one page: the checks, and no proofs"
-    assert built(tmp_path / "app") == written
+    assert built(tmp_path / "app") == dict(written, **bs.collect_fonts())

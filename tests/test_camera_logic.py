@@ -87,3 +87,5 @@ def test_overlay_colours_match_the_stylesheet_palette():
     assert camera.GREEN == bgr_of("good")
     assert camera.RED == bgr_of("bad")
     assert camera.AMBER == bgr_of("warn")
+    assert camera.ACCENT == bgr_of("accent")
+    assert camera.OUTLINE == bgr_of("stage")

@@ -189,7 +189,7 @@ def test_delaunay_handles_too_few_points():
 def test_draw_uses_a_single_hue():
     from pipeline import landmarks
     frame = np.zeros((300, 300, 3), np.uint8)
-    landmarks.draw(frame, fake_68(), (138, 201, 94))
+    landmarks.draw(frame, fake_68(), (151, 200, 144))
     painted = frame.reshape(-1, 3)
     painted = painted[painted.sum(axis=1) > 0]
     assert len(painted) > 0

@@ -359,7 +359,7 @@ def _delaunay_edges(pts, w, h):
     return [((int(a[0]), int(a[1])), (int(b[0]), int(b[1]))) for a, b in edges]
 
 
-def draw(frame, points, colour=(138, 201, 94)):
+def draw(frame, points, colour=(151, 200, 144), edge=(7, 9, 17)):
     """One colour, every point connected, whole face outlined.
 
     Three layers, all in the same colour and separated by weight instead of
@@ -367,6 +367,10 @@ def draw(frame, points, colour=(138, 201, 94)):
     brighter, and the landmarks themselves as dots. Colouring features
     differently made the overlay look like a diagram of something else; the
     state of the capture is already carried by which colour is passed in.
+
+    The contour and features are drawn over a 3px `edge` (the app's
+    --overlay-stage, near black), so the muted state colour stays visible
+    against a pale background as well as a dark one.
     """
     if points is None or len(points) < POINT_COUNT:
         return
@@ -379,15 +383,15 @@ def draw(frame, points, colour=(138, 201, 94)):
     for a, b in _delaunay_edges(pts_all, w, h):
         cv2.line(frame, a, b, faint, 1, cv2.LINE_AA)
 
-    # 2. the face contour, closed across the forehead
+    # 2 and 3. the face contour, closed across the forehead, and the
+    # individual features, so they stay legible through the mesh
     contour = outline(points)
-    if contour is not None:
-        cv2.polylines(frame, [contour], True, colour, 1, cv2.LINE_AA)
-
-    # 3. individual features, so they stay legible through the mesh
-    for name, idx in PARTS.items():
-        cv2.polylines(frame, [points[idx].astype(np.int32)],
-                      name in CLOSED, colour, 1, cv2.LINE_AA)
+    for ink, weight in ((edge, 3), (colour, 1)):
+        if contour is not None:
+            cv2.polylines(frame, [contour], True, ink, weight, cv2.LINE_AA)
+        for name, idx in PARTS.items():
+            cv2.polylines(frame, [points[idx].astype(np.int32)],
+                          name in CLOSED, ink, weight, cv2.LINE_AA)
 
     # 4. the points themselves
     for q in pts_all.astype(np.int32):

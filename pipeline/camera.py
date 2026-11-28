@@ -154,11 +154,13 @@ MODE_ATTENDANCE = "attendance"
 
 # BGR equivalents of the CSS custom properties in static/css/style.css, so
 # what is drawn onto the frame matches the panel around it rather than using
-# stock full-saturation OpenCV colours.
-GREEN = (138, 201, 94)    # --good    #5ec98a
-RED = (94, 106, 223)      # --bad     #df6a5e
-AMBER = (74, 192, 224)    # --warn    #e0c04a
-BLUE = (255, 163, 77)     # --accent  #4da3ff
+# stock full-saturation OpenCV colours. Muted, so every line is drawn over
+# OUTLINE, a near-black edge that keeps it visible on a pale background too.
+GREEN = (151, 200, 144)   # --overlay-good    #90c897
+RED = (120, 127, 223)     # --overlay-bad     #df7f78
+AMBER = (111, 168, 232)   # --overlay-warn    #e8a86f
+ACCENT = (114, 171, 206)  # --overlay-accent  #ceab72
+OUTLINE = (7, 9, 17)      # --overlay-stage   #110907
 
 
 class CameraError(Exception):
@@ -630,10 +632,13 @@ class CameraManager:
 
         # Corner ticks -- framing without the full box.
         t = max(8, int(0.16 * max(w, h)))
-        for cx, cy, dx, dy in ((x, y, 1, 1), (x + w, y, -1, 1),
-                               (x, y + h, 1, -1), (x + w, y + h, -1, -1)):
-            cv2.line(frame, (cx, cy), (cx + dx * t, cy), colour, 1, cv2.LINE_AA)
-            cv2.line(frame, (cx, cy), (cx, cy + dy * t), colour, 1, cv2.LINE_AA)
+        ticks = [((cx, cy), end)
+                 for cx, cy, dx, dy in ((x, y, 1, 1), (x + w, y, -1, 1),
+                                        (x, y + h, 1, -1), (x + w, y + h, -1, -1))
+                 for end in ((cx + dx * t, cy), (cx, cy + dy * t))]
+        for ink, weight in ((OUTLINE, 3), (colour, 1)):
+            for a, b in ticks:
+                cv2.line(frame, a, b, ink, weight, cv2.LINE_AA)
 
         pts68 = face.get("points68")
         if pts68 is not None:
@@ -645,22 +650,25 @@ class CameraManager:
             eye_mid = ((right_eye[0] + left_eye[0]) // 2,
                        (right_eye[1] + left_eye[1]) // 2)
 
-            for a, b in ((right_eye, left_eye), (eye_mid, nose),
-                         (nose, mouth_r), (nose, mouth_l), (mouth_r, mouth_l)):
-                cv2.line(frame, a, b, colour, 1, cv2.LINE_AA)
+            for ink, weight in ((OUTLINE, 3), (colour, 1)):
+                for a, b in ((right_eye, left_eye), (eye_mid, nose),
+                             (nose, mouth_r), (nose, mouth_l), (mouth_r, mouth_l)):
+                    cv2.line(frame, a, b, ink, weight, cv2.LINE_AA)
 
             for q in p:
+                cv2.circle(frame, q, 4, OUTLINE, -1, cv2.LINE_AA)
                 cv2.circle(frame, q, 3, colour, -1, cv2.LINE_AA)
                 cv2.circle(frame, q, 5, colour, 1, cv2.LINE_AA)
 
         if label:
-            cv2.putText(frame, label, (x, max(16, y - 9)),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.52, colour, 1, cv2.LINE_AA)
+            for ink, weight in ((OUTLINE, 3), (colour, 1)):
+                cv2.putText(frame, label, (x, max(16, y - 9)),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.52, ink, weight, cv2.LINE_AA)
 
     def _handle_idle(self, frame):
         _, faces = self._detect(frame)
         for face in faces:
-            self._draw_face(frame, face, BLUE)
+            self._draw_face(frame, face, ACCENT)
 
     def _handle_register(self, frame):
         """Walk the person through CAPTURE_PLAN, one pose at a time.

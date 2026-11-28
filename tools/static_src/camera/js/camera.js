@@ -179,7 +179,20 @@ async function openCamera() {
  * read from the CSS tokens. They are drawn into the video frame, which looks
  * the same in either theme, so they are chosen against the picture rather
  * than the page: a light theme does not make the camera image any lighter.
- * Because nothing here reads a CSS colour, a theme switch needs no redraw. */
+ * Because nothing here reads a CSS colour, a theme switch needs no redraw.
+ *
+ * They are the Flask app's --overlay-good/warn/bad (static/css/style.css),
+ * which are the dark theme's success, warning and danger: muted, and drawn
+ * over a near-black outline (--overlay-stage) so a line stays visible on a
+ * pale wall as well as in a dark room. */
+const TONE = { ok: '#90C897', warn: '#E8A86F', block: '#DF7F78' };
+const OUTLINE = 'rgba(17,9,7,0.75)';
+const MESH = 'rgba(240,229,226,0.22)';
+
+function toneOf(severity) {
+  return severity === 'ok' ? TONE.ok
+       : severity === 'warn' ? TONE.warn : TONE.block;
+}
 
 /* The mesh, drawn with MediaPipe's own tesselation. Deliberately the same
  * shape of overlay as pipeline/landmarks.py draw() -- a faint mesh, brighter
@@ -188,13 +201,13 @@ async function openCamera() {
 function drawMesh(faces, severity) {
   if (!drawing || !FaceLandmarkerClass || !faces || !faces.length) { return; }
   const F = FaceLandmarkerClass;
-  const tone = severity === 'ok' ? '#0ca30c'
-             : severity === 'warn' ? '#fab219' : '#d03b3b';
+  const tone = toneOf(severity);
   for (const points of faces) {
     drawing.drawConnectors(points, F.FACE_LANDMARKS_TESSELATION,
-                           { color: 'rgba(255,255,255,0.22)', lineWidth: 1 });
+                           { color: MESH, lineWidth: 1 });
     for (const set of [F.FACE_LANDMARKS_FACE_OVAL, F.FACE_LANDMARKS_LEFT_EYE,
                        F.FACE_LANDMARKS_RIGHT_EYE, F.FACE_LANDMARKS_LIPS]) {
+      drawing.drawConnectors(points, set, { color: OUTLINE, lineWidth: 3.6 });
       drawing.drawConnectors(points, set, { color: tone, lineWidth: 1.6 });
     }
   }
@@ -202,12 +215,13 @@ function drawMesh(faces, severity) {
 
 function drawBox(traits, severity) {
   if (!traits.box) { return; }
-  const tone = severity === 'ok' ? '#0ca30c'
-             : severity === 'warn' ? '#fab219' : '#d03b3b';
   ctx.save();
-  ctx.strokeStyle = tone;
-  ctx.lineWidth = 2;
   ctx.setLineDash([6, 4]);
+  ctx.strokeStyle = OUTLINE;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(traits.box[0], traits.box[1], traits.box[2], traits.box[3]);
+  ctx.strokeStyle = toneOf(severity);
+  ctx.lineWidth = 2;
   ctx.strokeRect(traits.box[0], traits.box[1], traits.box[2], traits.box[3]);
   ctx.restore();
 }

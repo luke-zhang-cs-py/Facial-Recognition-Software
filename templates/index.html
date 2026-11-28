@@ -4,8 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Face Attendance</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- An empty data URI, so the browser does not ask for a favicon the app
+     does not have and log the 404 as a console error. -->
+<link rel="icon" href="data:,">
+<!-- Self-hosted type (css/fonts.css + css/fonts/): nothing is requested from
+     another origin, so the app looks the same offline. -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/fonts.css') }}">
 <!-- tokens.css first: the dark and light palettes, the same file the
      browser demos are built with. theme.js restores a saved theme before
      first paint; without JavaScript the app is simply dark. -->

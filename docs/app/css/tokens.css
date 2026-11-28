@@ -25,48 +25,55 @@
  * Dark is the app's own look since its first commit, and the default. */
 :where(:root), .theme-dark {
   color-scheme: dark;
-  --color-bg: #0d1117;              /* the page */
-  --color-surface: #131820;         /* panels, cards, the sidebar */
-  --color-surface-subtle: #0d1117;  /* insets inside a panel: buttons, fields, the chosen row */
-  --color-border: #262d37;          /* panel edges and separators (decorative) */
-  --color-border-strong: #6a7585;   /* form-field and button edges: 3:1 on bg and surface */
-  --color-grid: #1f2630;            /* chart gridlines, table rules, progress tracks */
-  --color-text-primary: #e6edf3;
-  --color-text-muted: #b6c2d1;
-  --color-text-subtle: #8b96a5;     /* hints, ticks, footers */
-  --color-accent: #4da3ff;          /* links, the chart series, the go button */
-  --color-accent-hover: #7ab8ff;
-  --color-accent-subtle: #142538;   /* tinted backgrounds that carry text */
-  --color-text-on-accent: #0d1117;
-  --color-danger: #df6a5e;
-  --color-success: #5ec98a;
-  --color-warning: #e0c04a;         /* readable as text in this theme */
-  --color-danger-subtle: #2a1a1b;   /* tinted backgrounds under status text */
-  --color-success-subtle: #15291f;
-  --color-warning-subtle: #2b2717;
-  --color-text-on-status: #0d1117;  /* text on a solid success/warning/danger/subtle fill */
+  /* The 13 core tokens are the "Facial Recognition" palette (terracotta +
+   * ochre) from the portfolio's design/palettes.json, verbatim. The extras
+   * below them are derived from the same dominant (hue 35) and accent, at
+   * low chroma: green ok (hue 148), amber warn (hue 62, kept clear of the
+   * ochre accent at hue 79), red danger. */
+  --color-bg: #231613;              /* the page */
+  --color-surface: #2D1F1B;         /* panels, cards, the sidebar */
+  --color-surface-subtle: #372723;  /* insets inside a panel: buttons, fields, the chosen row */
+  --color-border: #44332F;          /* panel edges and separators (decorative) */
+  --color-border-strong: #7F6963;   /* strong rules, the chart baseline, muted bullets: 3:1 on bg and surface */
+  --color-border-control: #8B746E;  /* form-field and button edges: 3:1 on bg, surface and the surface-subtle fill */
+  --color-grid: #3B2C28;            /* chart gridlines, table rules, progress tracks */
+  --color-text-primary: #F0E5E2;
+  --color-text-muted: #C5B3AE;
+  --color-text-subtle: #B49F9A;     /* hints, ticks, footers */
+  --color-accent: #CEAB72;          /* links, the chart series, the go button */
+  --color-accent-hover: #E1C390;
+  --color-accent-subtle: #3E311A;   /* tinted backgrounds that carry text (primary, muted, accent-hover) */
+  --color-text-on-accent: #22190A;
+  --color-danger: #DF7F78;
+  --color-success: #90C897;
+  --color-warning: #E8A86F;         /* readable as text in this theme */
+  --color-danger-subtle: #3F2220;   /* tinted backgrounds under status text */
+  --color-success-subtle: #203322;
+  --color-warning-subtle: #3E2815;
+  --color-text-on-status: #231613;  /* text on a solid success/warning/danger/subtle fill */
 }
 
 .theme-light {
   color-scheme: light;
-  --color-bg: #f9f9f7;
-  --color-surface: #fcfcfb;
-  --color-surface-subtle: #f2f1ed;
-  --color-border: #e2e1dc;
-  --color-border-strong: #84827a;
-  --color-grid: #e1e0d9;
-  --color-text-primary: #0b0b0b;
-  --color-text-muted: #52514e;
-  --color-text-subtle: #66645e;     /* 4.8:1 on accent-subtle, the tightest pair it sits on */
-  --color-accent: #1f63b8;
-  --color-accent-hover: #174f94;
-  --color-accent-subtle: #dfe9f7;
-  --color-text-on-accent: #ffffff;
-  --color-danger: #b42f2f;
-  --color-success: #0a6e0a;
-  --color-warning: #8a6100;         /* amber darkened until it reads as text */
-  --color-danger-subtle: #f9e6e4;
-  --color-success-subtle: #e3f1e3;
-  --color-warning-subtle: #f8eed6;
-  --color-text-on-status: #ffffff;
+  --color-bg: #FEF3F0;
+  --color-surface: #FFFAF9;
+  --color-surface-subtle: #F7E9E6;
+  --color-border: #E6D7D3;
+  --color-border-strong: #A18983;
+  --color-border-control: #97807A;
+  --color-grid: #EBDCD8;
+  --color-text-primary: #2F2320;
+  --color-text-muted: #6B5550;
+  --color-text-subtle: #79635D;
+  --color-accent: #836329;
+  --color-accent-hover: #6A4D15;
+  --color-accent-subtle: #F1E3CB;
+  --color-text-on-accent: #FEFAF3;
+  --color-danger: #A83634;
+  --color-success: #3C7145;
+  --color-warning: #915A23;         /* amber darkened until it reads as text */
+  --color-danger-subtle: #FDE2DF;
+  --color-success-subtle: #DBF0DD;
+  --color-warning-subtle: #FEE4CF;
+  --color-text-on-status: #FFFAF9;
 }

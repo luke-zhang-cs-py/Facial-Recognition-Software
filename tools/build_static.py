@@ -60,6 +60,9 @@ something else measured -- and they happen to be the two worth reading:
   static/css/tokens.css               the dark and light palettes, and
   static/js/theme.js                  the toggle: the Flask app's own two
                                       files, copied so demo and app match
+  static/css/fonts.css, css/fonts/    the self-hosted type and its OFL
+                                      licences, copied the same way, so no
+                                      font is fetched from anywhere else
 
 The *numbers* are not ported. Every threshold guidance.py compares against,
 and every row of the measured false-match table, is exported from the Python
@@ -243,11 +246,17 @@ CHECKED_JS = ["js/constants.js", "js/guidance.js", "js/calibration.js"]
 # had compared to anything. The theme files ride along for the same reason:
 # one palette, so the two demos cannot drift into two looks.
 SHARED_WITH_CAMERA = ["js/constants.js", "js/guidance.js", "css/tokens.css",
-                      "js/theme.js"]
+                      "js/theme.js", "css/fonts.css"]
 
-# The theme: colour tokens and the toggle, taken from the Flask app's static/
-# so the app and both demos are one palette from one file. Same path in both.
-THEME_FILES = ["css/tokens.css", "js/theme.js"]
+# The theme: colour tokens, the toggle and the @font-face rules, taken from
+# the Flask app's static/ so the app and both demos are one palette and one
+# type from one file. Same path in both.
+THEME_FILES = ["css/tokens.css", "js/theme.js", "css/fonts.css"]
+
+# The font files css/fonts.css names, with their licences. Binary, so they
+# are kept out of the text bundle (which is sized, compared and sabotaged as
+# text) and copied byte for byte into both bundles from here.
+FONT_DIR = "css/fonts"
 
 
 def read(path):
@@ -259,6 +268,22 @@ def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with io.open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(text)
+
+
+def write_bytes(path, body):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as handle:
+        handle.write(body)
+
+
+def collect_fonts():
+    """The font files and licences, as {path in each bundle: bytes}."""
+    here = os.path.join(ROOT, "static", *FONT_DIR.split("/"))
+    out = {}
+    for name in sorted(os.listdir(here)):
+        with open(os.path.join(here, name), "rb") as handle:
+            out[FONT_DIR + "/" + name] = handle.read()
+    return out
 
 
 def stop(message):
@@ -1383,13 +1408,13 @@ def main(argv):
     camera = collect_camera(written)
     shared = check_camera_shares_the_checked_port(written, camera)
 
-    for name, body in sorted(written.items()):
-        write(os.path.join(OUT, name.replace("/", os.sep)), body)
-    prune(OUT, set(written))
-
-    for name, body in sorted(camera.items()):
-        write(os.path.join(CAMERA_OUT, name.replace("/", os.sep)), body)
-    prune(CAMERA_OUT, set(camera))
+    fonts = collect_fonts()
+    for out, bundle in ((OUT, written), (CAMERA_OUT, camera)):
+        for name, body in sorted(bundle.items()):
+            write(os.path.join(out, name.replace("/", os.sep)), body)
+        for name, body in sorted(fonts.items()):
+            write_bytes(os.path.join(out, name.replace("/", os.sep)), body)
+        prune(out, set(bundle) | set(fonts))
 
     report_sizes("docs/app", sizes(written))
     print("  serve it:  python -m http.server -d docs 8000  ->  "
@@ -1399,6 +1424,8 @@ def main(argv):
     print("  %d file%s shared byte-for-byte with docs/app: %s"
           % (shared, "" if shared == 1 else "s",
              ", ".join(SHARED_WITH_CAMERA)))
+    print("  %d font files and licences in %s/ of each, %.1f KB"
+          % (len(fonts), FONT_DIR, sum(map(len, fonts.values())) / 1024.0))
     print("  MediaPipe is not vendored; pinned at tasks-vision@%s"
           % VISION_VERSION)
     print("  needs https or localhost -- getUserMedia will not run from "

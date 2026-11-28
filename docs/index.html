@@ -49,8 +49,8 @@
  * Every text pair is at least 4.5:1 and every UI pair at least 3:1.
  * ====================================================================== */
 :root {
-  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px;
-  --space-6: 24px; --space-7: 28px; --space-9: 36px; --space-11: 44px;
+  --space-2: 8px; --space-4: 16px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+  --space-12: 48px; --space-16: 64px;   /* N x 4px, even N only: an 8px rhythm */
   /* Self-hosted (fonts.css, next to this page): no font request leaves it.
      Display is Bricolage Grotesque at 200 or 800 only. */
   --font-display: "Bricolage Grotesque", sans-serif;
@@ -64,7 +64,8 @@
   --weight-regular: 400; --weight-medium: 400; --weight-semibold: 600;
   --weight-display-light: 200; --weight-display: 800;
   --tracking-display: -0.2px; --tracking-mono: .02em; --tracking-caps: .06em; --tracking-label: .07em;
-  --radius-xs: 4px; --radius-sm: 6px; --radius-md: 8px; --radius-lg: 10px;
+  /* 4px at most on controls (buttons, fields, pills); 0 on layout blocks. */
+  --radius-xs: 4px; --radius-sm: 4px; --radius-md: 4px; --radius-lg: 0;
 }
 
 :where(:root), .theme-dark {
@@ -91,7 +92,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
-  padding: var(--space-9) var(--space-6) var(--space-11);
+  padding: var(--space-10) var(--space-6) var(--space-12);
   font: var(--text-base)/var(--leading-body) var(--font-sans);
   background: var(--color-bg); color: var(--color-text-primary);
   min-height: 100vh;
@@ -108,13 +109,13 @@ h1 {
   line-height: .92; letter-spacing: -0.02em; margin: 0 0 var(--space-6); overflow-wrap: break-word;
 }
 .lede { color: var(--color-text-muted); margin: 0; font-size: var(--text-8); max-width: 68ch; }
-.head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-5); flex-wrap: wrap; }
+.head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-6); flex-wrap: wrap; }
 .controls { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 button, .btn {
   font: var(--weight-regular) var(--text-5) var(--font-sans); cursor: pointer; text-decoration: none;
   display: inline-block;
   background: var(--color-surface); color: var(--color-text-primary);
-  border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); padding: var(--space-2) var(--space-4);
 }
 button:hover, .btn:hover { border-color: var(--color-text-subtle); }
 button:focus-visible, .btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
@@ -123,16 +124,18 @@ button[aria-pressed="true"] { border-color: var(--color-accent); color: var(--co
 /* ------------------------------------------------------------ stat tiles */
 /* A bare stat tile is the one form that ships without a hover layer: there is
  * no plot to interrogate, just the figure and what it counts. */
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(156px, 1fr)); gap: var(--space-3); margin: var(--space-7) 0 var(--space-3); }
-.tile { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4) var(--space-4); }
+/* The headline figures: a left-aligned run of facts on the page, no boxes. */
+.tiles { display: flex; flex-wrap: wrap; gap: var(--space-6) var(--space-10); margin: var(--space-10) 0 var(--space-4); }
+.tile { min-width: 0; max-width: 220px; }
 .tile .k { display: block; color: var(--color-text-muted); font-size: var(--text-1); text-transform: uppercase; letter-spacing: var(--tracking-label); }
-.tile .v { display: block; margin-top: var(--space-1); font: var(--weight-semibold) var(--text-10)/var(--leading-tight) var(--font-mono); font-variant-numeric: tabular-nums; }
+.tile .v { display: block; margin-top: var(--space-2); font: var(--weight-semibold) var(--text-10)/var(--leading-tight) var(--font-mono); font-variant-numeric: tabular-nums; }
 .tile .n { display: block; margin-top: 2px; color: var(--color-text-subtle); font-size: var(--text-3); }
 
-.note { color: var(--color-text-subtle); font-size: var(--text-5); max-width: 80ch; margin: var(--space-3) 0 0; }
+.note { color: var(--color-text-subtle); font-size: var(--text-5); max-width: 80ch; margin: var(--space-4) 0 0; }
 
 /* ---------------------------------------------------------------- panels */
-.panel { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4) var(--space-5); margin-top: var(--space-6); }
+/* A section of the page, not a box: space above it, then one hairline. */
+.panel { margin-top: var(--space-16); padding-top: var(--space-6); border-top: 1px solid var(--color-border); }
 /* Section headings: display size xl, Bricolage at 800. */
 .panel h2 {
   margin: 0 0 var(--space-2); font-family: var(--font-display); font-size: var(--text-xl);
@@ -149,7 +152,7 @@ button[aria-pressed="true"] { border-color: var(--color-accent); color: var(--co
 /* Thin marks on a recessive track, 4px rounding on the data end only so the
  * mark stays anchored flat to the baseline it grows from. */
 .bars { display: grid; gap: var(--space-2); }
-.bar { display: grid; grid-template-columns: 140px 1fr 92px; gap: var(--space-3); align-items: center; }
+.bar { display: grid; grid-template-columns: 140px 1fr 92px; gap: var(--space-4); align-items: center; }
 .bar .lab { font: var(--weight-regular) var(--text-4) var(--font-mono); color: var(--color-text-muted); }
 .bar .rail { position: relative; height: 12px; background: var(--color-track); border-radius: var(--radius-xs); }
 .bar .fill { position: absolute; inset: 0 auto 0 0; background: var(--color-accent); border-radius: 0 var(--radius-xs) var(--radius-xs) 0; }
@@ -158,7 +161,7 @@ button[aria-pressed="true"] { border-color: var(--color-accent); color: var(--co
 
 /* ----------------------------------------------------------------- table */
 table { width: 100%; border-collapse: collapse; }
-caption { text-align: left; color: var(--color-text-muted); font-size: var(--text-5); padding-bottom: var(--space-3); }
+caption { text-align: left; color: var(--color-text-muted); font-size: var(--text-5); padding-bottom: var(--space-4); }
 th, td { text-align: left; padding: var(--space-2) var(--space-2); border-bottom: 1px solid var(--color-grid); font-size: var(--text-5); vertical-align: top; }
 th { color: var(--color-text-muted); font-size: var(--text-1); text-transform: uppercase; letter-spacing: var(--tracking-caps); }
 td.num, th.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
@@ -168,20 +171,19 @@ tr.total td { border-bottom: none; font-weight: var(--weight-semibold); }
 /* A phone: the gate table's four columns were pushing the page sideways at
  * 390px, so tighten the cell and panel padding there. */
 @media (max-width: 480px) {
-  th, td { padding: var(--space-2) var(--space-1); }
-  .panel { padding: var(--space-4) var(--space-3); }
+  th, td { padding: var(--space-2) var(--space-2); }
 }
 
-code { font-family: var(--font-mono); font-size: var(--text-4); background: var(--color-surface-subtle); border: 1px solid var(--color-grid); border-radius: var(--radius-xs); padding: 1px var(--space-1); }
+code { font-family: var(--font-mono); font-size: var(--text-4); background: var(--color-surface-subtle); border: 1px solid var(--color-grid); border-radius: var(--radius-xs); padding: 1px var(--space-2); }
 pre {
   background: var(--color-surface-subtle); border: 1px solid var(--color-grid); border-radius: var(--radius-md);
-  padding: var(--space-3) var(--space-4); overflow-x: auto;
-  font: var(--text-4)/var(--leading-code) var(--font-mono); color: var(--color-text-primary); margin: var(--space-3) 0 0;
+  padding: var(--space-4) var(--space-4); overflow-x: auto;
+  font: var(--text-4)/var(--leading-code) var(--font-mono); color: var(--color-text-primary); margin: var(--space-4) 0 0;
 }
 
 /* Numbered steps. */
-.flow { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-3); }
-.flow li { display: grid; grid-template-columns: 26px 1fr; gap: var(--space-3); font-size: var(--text-6); color: var(--color-text-muted); }
+.flow { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-4); }
+.flow li { display: grid; grid-template-columns: 26px 1fr; gap: var(--space-4); font-size: var(--text-6); color: var(--color-text-muted); }
 .step {
   font: var(--weight-medium) var(--text-1) var(--font-mono); color: var(--color-accent);
   border: 1px solid var(--color-border); border-radius: var(--radius-sm);
@@ -190,7 +192,7 @@ pre {
 
 /* Status. Never colour alone: each carries a glyph and a word, which is what
  * makes the sub-3:1 amber legal. */
-.flag { display: inline-flex; align-items: center; gap: var(--space-1); font: var(--weight-medium) var(--text-2) var(--font-mono); white-space: nowrap; }
+.flag { display: inline-flex; align-items: center; gap: var(--space-2); font: var(--weight-medium) var(--text-2) var(--font-mono); white-space: nowrap; }
 .flag .g { font-size: var(--text-3); }
 .flag.good { color: var(--color-success); }
 .flag.warn { color: var(--color-warning-text); }
@@ -199,11 +201,11 @@ pre {
  * table's longest flag ("kept, now the main gate") has to wrap. */
 @media (max-width: 480px) { .flag { white-space: normal; } }
 
-dl.kv { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-4); margin: var(--space-3) 0 0; font-size: var(--text-5); }
+dl.kv { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-4); margin: var(--space-4) 0 0; font-size: var(--text-5); }
 dl.kv dt { color: var(--color-text-muted); font-family: var(--font-mono); font-size: var(--text-3); }
 dl.kv dd { margin: 0; }
 
-footer { margin-top: var(--space-7); color: var(--color-text-subtle); font-size: var(--text-4); max-width: 86ch; }
+footer { margin-top: var(--space-8); color: var(--color-text-subtle); font-size: var(--text-4); max-width: 86ch; }
 footer a { color: inherit; }
 </style>
 </head>

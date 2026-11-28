@@ -16,7 +16,7 @@
      it (js/camera.js) are the same picture whichever theme the page is in,
      so this is not a theme colour. */
   --stage-bg: #110907;   /* the app's --overlay-stage: the dark theme's terracotta, near black */
-  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-7: 28px; --space-8: 32px; --space-9: 36px;
+  --space-2: 8px; --space-4: 16px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-16: 64px;   /* N x 4px, even N only */
   /* Self-hosted (css/fonts.css): no font request leaves the page. Display
      is Bricolage Grotesque at 200 or 800 only. */
   --font-display: "Bricolage Grotesque", sans-serif;
@@ -31,14 +31,17 @@
   /* Display type only: Bricolage at its two extremes. Plex carries 400 and 600. */
   --weight-display-light: 200; --weight-display: 800;
   --tracking-caps: 0.06em; --tracking-label: 0.05em;
-  --radius-xs: 4px; --radius-sm: 6px; --radius-md: 8px; --radius-full: 999px;
+  /* 4px at most on controls (buttons, fields, pills); 0 on layout blocks. */
+  --radius-xs: 4px; --radius-sm: 4px; --radius-md: 4px; --radius-full: 4px;
 }
 
 * { box-sizing: border-box; }
+/* Form controls in the accent, not the browser's blue. */
+input, select { accent-color: var(--color-accent); }
 
 body {
   margin: 0;
-  padding: 0 var(--space-5) var(--space-9);
+  padding: 0 var(--space-6) var(--space-10);
   background: var(--color-bg);
   color: var(--color-text-primary);
   font: var(--text-10)/var(--leading-body) var(--font-sans);
@@ -47,14 +50,14 @@ body {
 code { font-family: var(--font-mono); }
 
 .pageHead {
-  max-width: 1180px; margin: 0 auto; padding: var(--space-5) 0 var(--space-2);
+  max-width: 1180px; margin: 0 auto; padding: var(--space-6) 0 var(--space-2);
   display: flex; justify-content: space-between; align-items: flex-start;
   gap: var(--space-4);
 }
 /* The theme toggle. Its label names where it takes you ("Light" while dark). */
 .themeBtn {
   flex: none; font: inherit; font-size: var(--text-5); cursor: pointer;
-  padding: var(--space-1) var(--space-3); border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm);
   border: 1px solid var(--color-border-control);
   background: var(--color-surface-subtle); color: var(--color-text-primary);
 }
@@ -66,21 +69,19 @@ code { font-family: var(--font-mono); }
 }
 .pageHead em {
   display: block; font-family: var(--font-sans); font-style: normal; font-size: var(--text-10); letter-spacing: 0; line-height: var(--leading-body);
-  color: var(--color-text-muted); font-weight: var(--weight-regular); margin-top: var(--space-1);
+  color: var(--color-text-muted); font-weight: var(--weight-regular); margin-top: var(--space-2);
 }
 
 /* ---------------------------------------------------------------- banner */
+/* What the page is not, said first: a rule down its left edge rather than a box. */
 .banner {
-  max-width: 1180px; margin: 0 auto var(--space-4); padding: var(--space-4) var(--space-5);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  max-width: 1180px; margin: var(--space-6) auto 0; padding: 0 0 0 var(--space-6);
   border-left: 4px solid var(--color-danger);
-  border-radius: var(--radius-md);
 }
 /* Four bullets stacked made a wall of text as tall as the video beside
    it. Two by two on a wide screen says the same thing in half the height. */
 .honesty {
-  margin: 0 0 var(--space-3); padding-left: var(--space-5);
+  margin: 0 0 var(--space-4); padding-left: var(--space-6);
   display: grid; gap: 2px var(--space-8); font-size: var(--text-9);
 }
 @media (min-width: 900px) { .honesty { grid-template-columns: 1fr 1fr; } }
@@ -93,12 +94,10 @@ code { font-family: var(--font-mono); }
 
 /* ----------------------------------------------------------------- panels */
 main { max-width: 1180px; margin: 0 auto; }
+/* A section of the page, not a box: space above it, then one hairline. */
 .panel {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-4) var(--space-5) var(--space-4);
-  margin: 0 0 var(--space-4);
+  margin-top: var(--space-16); padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
 }
 .panel h2 { font-family: var(--font-display); font-size: var(--text-11); margin: 0 0 var(--space-2); font-weight: var(--weight-display); }
 .panel h3 {
@@ -110,21 +109,21 @@ main { max-width: 1180px; margin: 0 auto; }
   font-family: var(--font-mono);
   color: var(--color-text-subtle); font-size: var(--text-3); margin-left: var(--space-2);
 }
-.lede { color: var(--color-text-muted); margin: 0 0 var(--space-3); max-width: 78ch; }
-.panel p { color: var(--color-text-muted); max-width: 82ch; margin: 0 0 var(--space-3); }
+.lede { color: var(--color-text-muted); margin: 0 0 var(--space-4); max-width: 78ch; }
+.panel p { color: var(--color-text-muted); max-width: 82ch; margin: 0 0 var(--space-4); }
 .panel p:last-child { margin-bottom: 0; }
 
 /* Prose set to 82ch inside a 1180px panel leaves a third of the panel
    empty. Two columns use it. */
-.cols2 { display: grid; gap: var(--space-1) var(--space-9); }
+.cols2 { display: grid; gap: var(--space-2) var(--space-10); }
 @media (min-width: 900px) { .cols2 { grid-template-columns: 1fr 1fr; } }
 .cols2 > div > :first-child, .cols2 > p:first-child { margin-top: 0; }
 .cols2 h3:first-child { margin-top: 0; }
 
 /* --------------------------------------------------------------- controls */
 .controls {
-  display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap;
-  margin-bottom: var(--space-3);
+  display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap;
+  margin-bottom: var(--space-4);
 }
 .btn {
   font: inherit; padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); cursor: pointer;
@@ -153,8 +152,7 @@ main { max-width: 1180px; margin: 0 auto; }
 }
 .stageWrap {
   min-width: 0;
-  background: var(--stage-bg); border-radius: var(--radius-md); overflow: hidden;
-  border: 1px solid var(--color-border);
+  background: var(--stage-bg); overflow: hidden;
 }
 /* The video is a sink for the stream, never shown: everything on screen is
    the canvas, so what you see is exactly what was measured. */
@@ -163,10 +161,7 @@ main { max-width: 1180px; margin: 0 auto; }
 
 .sidebar { min-width: 0; }
 
-.verdict {
-  border: 1px solid var(--color-border); border-radius: var(--radius-md);
-  padding: var(--space-3) var(--space-3); background: var(--color-surface-subtle);
-}
+.verdict { padding: 0 0 var(--space-4); border-bottom: 1px solid var(--color-border); }
 .sev {
   display: inline-block; font-size: var(--text-3); letter-spacing: var(--tracking-caps);
   text-transform: uppercase; font-weight: var(--weight-strong); padding: 2px var(--space-2);
@@ -182,7 +177,7 @@ main { max-width: 1180px; margin: 0 auto; }
 .checks { list-style: none; margin: 0; padding: 0; }
 .chk {
   display: flex; gap: var(--space-2); align-items: baseline;
-  padding: var(--space-1) 0; border-bottom: 1px solid var(--color-grid); font-size: var(--text-7);
+  padding: var(--space-2) 0; border-bottom: 1px solid var(--color-grid); font-size: var(--text-7);
 }
 .chk:last-child { border-bottom: none; }
 .chk__mark { width: 14px; text-align: center; font-weight: var(--weight-bold); }
@@ -220,7 +215,7 @@ main { max-width: 1180px; margin: 0 auto; }
 /* -------------------------------------------------------- provenance table */
 .provTable { width: 100%; border-collapse: collapse; font-size: var(--text-7); }
 .provTable th, .provTable td {
-  text-align: left; padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  text-align: left; padding: var(--space-2) var(--space-4) var(--space-2) 0;
   border-bottom: 1px solid var(--color-grid); vertical-align: top;
 }
 .provTable thead th {
@@ -256,8 +251,8 @@ main { max-width: 1180px; margin: 0 auto; }
 /* Ten short blocks, so they tile rather than stack: a single column of these
    would be most of the page's height for something read a line at a time. */
 .features {
-  list-style: none; margin: 0 0 var(--space-3); padding: 0;
-  display: grid; gap: var(--space-3) var(--space-7);
+  list-style: none; margin: 0 0 var(--space-4); padding: 0;
+  display: grid; gap: var(--space-4) var(--space-8);
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
 }
 .features li {
@@ -265,7 +260,7 @@ main { max-width: 1180px; margin: 0 auto; }
 }
 .features b { display: block; font-family: var(--font-display); font-size: var(--text-9); font-weight: var(--weight-display); }
 .features p {
-  margin: var(--space-1) 0 0; font-size: var(--text-7); color: var(--color-text-muted); max-width: none;
+  margin: var(--space-2) 0 0; font-size: var(--text-7); color: var(--color-text-muted); max-width: none;
 }
 .api {
   display: block; margin-top: 2px; font-size: var(--text-3); color: var(--color-text-subtle);
@@ -273,6 +268,6 @@ main { max-width: 1180px; margin: 0 auto; }
 }
 .featNote {
   margin: 0; font-size: var(--text-7); color: var(--color-text-muted);
-  border-top: 1px solid var(--color-grid); padding-top: var(--space-3);
+  border-top: 1px solid var(--color-grid); padding-top: var(--space-4);
 }
 .featNote a { color: var(--color-accent); }

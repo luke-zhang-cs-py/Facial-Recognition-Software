@@ -20,6 +20,12 @@
   if (/^[a-z]+$/.test(saved)) document.documentElement.classList.replace('theme-dark', 'theme-' + saved);
 })();
 </script>
+<!-- An empty data URI, so the browser does not ask the host for a favicon
+     and log the 404 as a console error. -->
+<link rel="icon" href="data:,">
+<!-- Self-hosted type (fonts.css + fonts/, beside this page): nothing is
+     requested from another origin. -->
+<link rel="stylesheet" href="fonts.css">
 <style>
 /* ======================================================================
  * DESIGN TOKENS
@@ -33,52 +39,60 @@
  * changes, and tests/test_theming.py checks the new block's pairings for
  * WCAG AA.
  *
- * The two theme blocks are the shared write-up template's, verbatim (every
- * text pair at least 4.5:1, every UI pair at least 3:1, in both themes).
- * --color-warning (amber) is a fill only, always beside a glyph and a word.
- * The one addition is --color-warning-text: this page's "lowered" flags
- * (glyph + word) are set in amber *text*, which #fab219 cannot carry on the
- * light surface (1.8:1), so the flag reads a darker amber in light.
+ * The 13 core tokens in each theme block are this repository's palette in
+ * the portfolio's design/palettes.json ("Facial Recognition": terracotta
+ * dominant, ochre accent), verbatim. The extras are derived from the same
+ * dominant and accent at low chroma: success green (OKLCH hue 148), warning
+ * amber (hue 62, clear of the ochre accent at 79), and the grid and track
+ * from the dominant's hue. --color-warning-text is the amber the "lowered"
+ * flags (glyph + word) are set in; it carries text at 4.5:1 in both themes.
+ * Every text pair is at least 4.5:1 and every UI pair at least 3:1.
  * ====================================================================== */
 :root {
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px;
   --space-6: 24px; --space-7: 28px; --space-9: 36px; --space-11: 44px;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Self-hosted (fonts.css, next to this page): no font request leaves it.
+     Display is Bricolage Grotesque at 200 or 800 only. */
+  --font-display: "Bricolage Grotesque", sans-serif;
+  --font-sans: "IBM Plex Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+  /* The shared scale: each step 3x the one below. */
+  --text-sm: 13px; --text-base: 16px; --text-xl: 48px; --text-display: clamp(64px, 14vw, 144px);
   --text-1: 11px; --text-2: 11.5px; --text-3: 12px; --text-4: 12.5px; --text-5: 13px;
   --text-6: 13.5px; --text-7: 14px; --text-8: 15px; --text-9: 23px; --text-10: 27px;
   --leading-tight: 1.12; --leading-body: 1.55; --leading-code: 1.7;
-  --weight-regular: 400; --weight-medium: 500; --weight-semibold: 600;
+  --weight-regular: 400; --weight-medium: 400; --weight-semibold: 600;
+  --weight-display-light: 200; --weight-display: 800;
   --tracking-display: -0.2px; --tracking-mono: .02em; --tracking-caps: .06em; --tracking-label: .07em;
   --radius-xs: 4px; --radius-sm: 6px; --radius-md: 8px; --radius-lg: 10px;
 }
 
 :where(:root), .theme-dark {
   color-scheme: dark;
-  --color-bg: #0d0d0d; --color-surface: #1a1a19; --color-surface-subtle: #21201e;
-  --color-border: #383835; --color-border-strong: #6e6c66;
-  --color-text-primary: #ffffff; --color-text-muted: #c3c2b7; --color-text-subtle: #959389;
-  --color-accent: #4b93ea; --color-accent-hover: #7ab0f0; --color-accent-subtle: #14263c; --color-text-on-accent: #0d0d0d;
-  --color-danger: #f06a6a; --color-success: #3cc13c; --color-warning: #fab219;
-  --color-grid: #2c2c2a; --color-track: #2c2c2a;
-  --color-warning-text: #fab219;
+  --color-bg: #231613; --color-surface: #2D1F1B; --color-surface-subtle: #372723;
+  --color-border: #44332F; --color-border-strong: #7F6963;
+  --color-text-primary: #F0E5E2; --color-text-muted: #C5B3AE; --color-text-subtle: #B49F9A;
+  --color-accent: #CEAB72; --color-accent-hover: #E1C390; --color-accent-subtle: #3E311A; --color-text-on-accent: #22190A;
+  --color-danger: #DF7F78; --color-success: #90C897; --color-warning: #E8A86F;
+  --color-grid: #3B2C28; --color-track: #3B2C28;
+  --color-warning-text: #E8A86F;
 }
 .theme-light {
   color-scheme: light;
-  --color-bg: #ece6d6; --color-surface: #fffdf7; --color-surface-subtle: #f6f1e4;
-  --color-border: #ded5bf; --color-border-strong: #7a7466;
-  --color-text-primary: #12161d; --color-text-muted: #3c4453; --color-text-subtle: #665632;
-  --color-accent: #1f63b8; --color-accent-hover: #174f94; --color-accent-subtle: #dfe9f7; --color-text-on-accent: #ffffff;
-  --color-danger: #b02e2e; --color-success: #0a6e0a; --color-warning: #fab219;
-  --color-grid: #ece6d6; --color-track: #ece6d6;
-  --color-warning-text: #855c00;
+  --color-bg: #FEF3F0; --color-surface: #FFFAF9; --color-surface-subtle: #F7E9E6;
+  --color-border: #E6D7D3; --color-border-strong: #A18983;
+  --color-text-primary: #2F2320; --color-text-muted: #6B5550; --color-text-subtle: #79635D;
+  --color-accent: #836329; --color-accent-hover: #6A4D15; --color-accent-subtle: #F1E3CB; --color-text-on-accent: #FEFAF3;
+  --color-danger: #A83634; --color-success: #3C7145; --color-warning: #915A23;
+  --color-grid: #EBDCD8; --color-track: #EBDCD8;
+  --color-warning-text: #915A23;
 }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
   padding: var(--space-9) var(--space-6) var(--space-11);
-  font: var(--text-8)/var(--leading-body) var(--font-sans);
+  font: var(--text-base)/var(--leading-body) var(--font-sans);
   background: var(--color-bg); color: var(--color-text-primary);
   min-height: 100vh;
 }
@@ -88,7 +102,11 @@ main { max-width: 980px; margin: 0 auto; }
   margin: 0 0 var(--space-2); font: var(--weight-regular) var(--text-3) var(--font-mono); color: var(--color-text-subtle);
   letter-spacing: var(--tracking-mono);
 }
-h1 { font-size: var(--text-9); margin: 0 0 var(--space-1); letter-spacing: var(--tracking-display); }
+/* The one headline: display size, Bricolage at 800. */
+h1 {
+  font-family: var(--font-display); font-size: var(--text-display); font-weight: var(--weight-display);
+  line-height: .92; letter-spacing: -0.02em; margin: 0 0 var(--space-6); overflow-wrap: break-word;
+}
 .lede { color: var(--color-text-muted); margin: 0; font-size: var(--text-8); max-width: 68ch; }
 .head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-5); flex-wrap: wrap; }
 .controls { display: flex; gap: var(--space-2); flex-wrap: wrap; }
@@ -96,7 +114,7 @@ button, .btn {
   font: var(--weight-regular) var(--text-5) var(--font-sans); cursor: pointer; text-decoration: none;
   display: inline-block;
   background: var(--color-surface); color: var(--color-text-primary);
-  border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3);
 }
 button:hover, .btn:hover { border-color: var(--color-text-subtle); }
 button:focus-visible, .btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
@@ -108,15 +126,22 @@ button[aria-pressed="true"] { border-color: var(--color-accent); color: var(--co
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(156px, 1fr)); gap: var(--space-3); margin: var(--space-7) 0 var(--space-3); }
 .tile { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4) var(--space-4); }
 .tile .k { display: block; color: var(--color-text-muted); font-size: var(--text-1); text-transform: uppercase; letter-spacing: var(--tracking-label); }
-.tile .v { display: block; margin-top: var(--space-1); font: var(--weight-semibold) var(--text-10)/var(--leading-tight) var(--font-sans); font-variant-numeric: tabular-nums; }
+.tile .v { display: block; margin-top: var(--space-1); font: var(--weight-semibold) var(--text-10)/var(--leading-tight) var(--font-mono); font-variant-numeric: tabular-nums; }
 .tile .n { display: block; margin-top: 2px; color: var(--color-text-subtle); font-size: var(--text-3); }
 
 .note { color: var(--color-text-subtle); font-size: var(--text-5); max-width: 80ch; margin: var(--space-3) 0 0; }
 
 /* ---------------------------------------------------------------- panels */
 .panel { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4) var(--space-5); margin-top: var(--space-6); }
-.panel h2 { margin: 0 0 2px; font-size: var(--text-8); }
-.panel h3 { margin: var(--space-5) 0 var(--space-2); font-size: var(--text-5); color: var(--color-text-muted); }
+/* Section headings: display size xl, Bricolage at 800. */
+.panel h2 {
+  margin: 0 0 var(--space-2); font-family: var(--font-display); font-size: var(--text-xl);
+  font-weight: var(--weight-display); line-height: 1; letter-spacing: -0.01em;
+}
+.panel h3 {
+  margin: var(--space-6) 0 var(--space-2); font-family: var(--font-display); font-size: var(--text-base);
+  font-weight: var(--weight-display); color: var(--color-text-muted);
+}
 .panel .sub { margin: 0 0 var(--space-4); color: var(--color-text-muted); font-size: var(--text-5); max-width: 76ch; }
 .panel p { font-size: var(--text-7); color: var(--color-text-muted); max-width: 76ch; }
 .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: var(--space-6); }
@@ -170,6 +195,9 @@ pre {
 .flag.good { color: var(--color-success); }
 .flag.warn { color: var(--color-warning-text); }
 .flag.crit { color: var(--color-danger); }
+/* Plex Mono is wider than the system mono it replaced: on a phone the gate
+ * table's longest flag ("kept, now the main gate") has to wrap. */
+@media (max-width: 480px) { .flag { white-space: normal; } }
 
 dl.kv { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-4); margin: var(--space-3) 0 0; font-size: var(--text-5); }
 dl.kv dt { color: var(--color-text-muted); font-family: var(--font-mono); font-size: var(--text-3); }
@@ -415,13 +443,13 @@ footer a { color: inherit; }
  * rewrites them. */
 
 var MODULES = [
-  { name: 'tools/build_static.py',          lines: 1409, stmts: 499, missed:  0, does: 'generates the browser demo, and fails if its JS disagrees with the Python; tested against a stand-in browser, so neither Playwright nor Node is needed' },
-  { name: 'pipeline/camera.py',             lines: 872, stmts: 468, missed:  0, does: 'the webcam manager: capture, annotate, stream, and the capture state machine' },
+  { name: 'tools/build_static.py',          lines: 1436, stmts: 513, missed:  0, does: 'generates the browser demo, and fails if its JS disagrees with the Python; tested against a stand-in browser, so neither Playwright nor Node is needed' },
+  { name: 'pipeline/camera.py',             lines: 880, stmts: 473, missed:  0, does: 'the webcam manager: capture, annotate, stream, and the capture state machine' },
   { name: 'tools/benchmark_loop.py',        lines: 613, stmts: 305, missed:  0, does: 'the continuous benchmark runner; tested a round at a time on corpora built at test time' },
   { name: 'analysis/analytics.py',          lines: 778, stmts: 283, missed:  0, does: 'dataset-wide enrollment quality and threshold sweeps' },
   { name: 'pipeline/traits.py',             lines: 566, stmts: 215, missed:  0, does: 'per-face quality, pose, embedding and demographics' },
   { name: 'analysis/fairness_benchmark.py', lines: 337, stmts: 186, missed:  0, does: 'the stratified FairFace run; its statistics and main() are tested on a tiny labelled corpus' },
-  { name: 'pipeline/landmarks.py',          lines: 403, stmts: 185, missed:  0, does: 'the face mesh, and the overlay drawn on the frame' },
+  { name: 'pipeline/landmarks.py',          lines: 407, stmts: 186, missed:  0, does: 'the face mesh, and the overlay drawn on the frame' },
   { name: 'app.py',                         lines: 386, stmts: 183, missed:  0, does: 'the Flask UI; fifteen endpoints, loopback only' },
   { name: 'tools/refresh_figures.py',       lines: 352, stmts: 176, missed:  0, does: 'measures and rewrites the figures on this page; tested against a miniature page' },
   { name: 'cli/seed_demo.py',               lines: 325, stmts: 167, missed:  0, does: 'enrolls faces from LFW for testing; the parquet read is tested on a tiny corpus built at test time' },
@@ -511,7 +539,7 @@ var TESTS = [
   { file: 'test_cov_analytics_golden.py',   n:  2, of: 'that splitting summarize_user and lbph_analysis changed nothing, against output captured before the split' }
 ];
 
-var TEST_LINES = 14769;
+var TEST_LINES = 14794;
 
 /* Which interpreter produced the statement counts above. It matters: coverage
  * counts a `with` block or a multi-line call differently between versions, so

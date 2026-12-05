@@ -56,6 +56,28 @@ on the CLI — `cli.register_user`, `cli.attendance`, `cli.view_report` — and
 registering anyone. Every feature, with the endpoint and command behind it, is
 [listed on the camera page](https://luke-zhang-cs-py.github.io/Facial-Recognition-Software/camera/#features).
 
+### Health readout (not a diagnosis)
+
+```bash
+python -m cli.health_scan photo.jpg     # or --camera for one webcam frame; --json
+```
+
+Measures what a clinician might look at on the outside of a face: sclera
+yellowness (jaundice), lip and cheek colour (pallor, flushing), mouth-corner
+tilt against the eye line and the gap between the two eye openings (facial
+nerve weakness, ptosis). Each comes back as a number in CIELAB or degrees,
+with what it is associated with and what else moves it. **There is no
+verdict**, because no validated model diagnoses any of these from an
+uncalibrated camera, and white balance moves the colour numbers more than
+the conditions do. Compare one person's photos taken with the same camera in
+the same light, and take anything worrying to a clinician.
+
+It refuses rather than guesses: greyscale, too small, too dark, head turned,
+eyes closed, more than one person, and sunglasses or shadow over the eyes
+(the "sclera" has to be lighter than the cheeks). It never recognises anyone
+and stores nothing, so a health measurement is never kept next to a name.
+`pipeline/health_readout.py` explains each choice.
+
 ## Measured, not assumed
 
 All 97,698 images of FairFace. Full results in **[BENCHMARK.md](notes/BENCHMARK.md)**.
@@ -131,7 +153,7 @@ grouping down once, and the structural tests read it from there.
 pytest -q
 ```
 
-1,087 tests, 100% of 4,521 statements, needing no webcam, no weights and no
+1,117 tests, 100% of 4,726 statements, needing no webcam, no weights and no
 corpus. Tests that need a real face use a sample frame if one is present and
 **skip** rather than asserting against a synthetic one, because a face a
 detector accepts cannot be faked convincingly enough to be evidence.

@@ -458,6 +458,7 @@ var MODULES = [
   { name: 'cli/analyze_faces.py',           lines: 238, stmts: 134, missed:  0, does: 'the console version of the analysis panel' },
   { name: 'core/db.py',                     lines: 420, stmts: 134, missed:  0, does: 'the schema and every query; one context manager for all access' },
   { name: 'pipeline/sampleframes.py',       lines: 271, stmts: 134, missed:  0, does: 'picks the usable frames out of a video, by the same quality gate' },
+  { name: 'pipeline/health_readout.py',     lines: 349, stmts: 129, missed:  0, does: 'visible health-related measurements (sclera, lip and cheek colour, mouth and eye symmetry) with no verdict and no identity' },
   { name: 'tools/build_gallery.py',         lines: 221, stmts: 118, missed:  0, does: 'builds a 10,590-identity gallery from CASIA-WebFace; tested with curl and the worker pool replaced' },
   { name: 'tools/trials.py',                lines: 179, stmts: 116, missed:  0, does: 'the 4,500-trial robustness sweep, over a tiny LFW shard with the recogniser scripted' },
   { name: 'pipeline/guidance.py',           lines: 290, stmts: 103, missed:  0, does: 'turns a live trait read into one instruction to act on' },
@@ -466,6 +467,7 @@ var MODULES = [
   { name: 'pipeline/decision.py',           lines: 236, stmts:  97, missed:  0, does: 'the attendance decision, once: SFace first, LBPH fallback, for the camera and the CLI' },
   { name: 'tools/pad_eval.py',              lines: 179, stmts:  89, missed:  0, does: 'APCER/BPCER from a CSV of presentation-attack outcomes, on synthetic rows' },
   { name: 'cli/register_user.py',           lines: 157, stmts:  82, missed:  0, does: 'the CLI capture loop; writing a gallery sample is now its own function' },
+  { name: 'cli/health_scan.py',             lines: 142, stmts:  76, missed:  0, does: 'the health readout for a photo or one webcam frame; refuses group photos, stores nothing' },
   { name: 'analysis/calibration.py',        lines: 291, stmts:  75, missed:  0, does: 'the measured false-match curve and the gallery-size maths' },
   { name: 'pipeline/liveness.py',           lines: 168, stmts:  73, missed:  0, does: 'is this a person or a photograph of one' },
   { name: 'tools/scale_benchmark.py',       lines: 138, stmts:  70, missed:  0, does: 'the gallery-size sweep, over a gallery of hand-placed embeddings' },
@@ -502,6 +504,7 @@ var TESTS = [
   { file: 'test_cov_benchmark_loop.py',     n: 33, of: 'the benchmark loop a round at a time, on corpora built at test time' },
   { file: 'test_cov_cli_small.py',          n: 31, of: 'the small entry points, with every download mocked and the network refused' },
   { file: 'test_pure_helpers.py',           n: 31, of: 'the functions with no camera, no model and no database' },
+  { file: 'test_health_readout.py',         n: 30, of: 'the health readout against a painted synthetic face: each colour read back, droop vs head roll, every refusal' },
   { file: 'test_cov_analytics.py',          n: 29, of: 'the pure parts of analytics.py, and the sample cache and dataset walk around them' },
   { file: 'test_mutation_kills.py',         n: 29, of: 'the rules the first mutation run showed no test was checking: boundaries, interpolation, an untested branch, dropped arguments' },
   { file: 'test_attendance_decision.py',    n: 26, of: 'the accept/refuse decision, and writing a gallery sample' },
@@ -541,7 +544,7 @@ var TESTS = [
   { file: 'test_cov_analytics_golden.py',   n:  2, of: 'that splitting summarize_user and lbph_analysis changed nothing, against output captured before the split' }
 ];
 
-var TEST_LINES = 14795;
+var TEST_LINES = 15115;
 
 /* Which interpreter produced the statement counts above. It matters: coverage
  * counts a `with` block or a multi-line call differently between versions, so

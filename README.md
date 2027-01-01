@@ -115,7 +115,8 @@ A tilted camera costs more than a dim room.
 
 ```
 app.py        the Flask entry point, and the only module left in the root
-core/         paths, vision constants, the database, the model loaders
+core/         paths, vision constants, the database, the model loaders,
+              JSON-safe numbers
 pipeline/     the capture path: camera, traits, landmarks, liveness,
               guidance, recognition, training
 analysis/     enrollment quality, threshold sweeps, calibration, fairness
@@ -153,7 +154,7 @@ grouping down once, and the structural tests read it from there.
 pytest -q
 ```
 
-1,117 tests, 100% of 4,726 statements, needing no webcam, no weights and no
+1,129 tests, 100% of 4,723 statements, needing no webcam, no weights and no
 corpus. Tests that need a real face use a sample frame if one is present and
 **skip** rather than asserting against a synthetic one, because a face a
 detector accepts cannot be faked convincingly enough to be evidence.

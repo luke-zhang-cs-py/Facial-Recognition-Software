@@ -1,5 +1,74 @@
 # Code audit
 
+## 2026-12-30: seventh pass (code-health checklist)
+
+Every source file read against the owner's checklist: smells, bug classes,
+coverage, maintenance type. Six bugs, each with a test in
+`tests/test_code_health_2026_12.py` that failed on 3c9324d before its fix
+(9 tests failed there; the 3 that passed guard the normal path). The
+longdouble guard was also removed again to see both of its tests fail.
+
+Suite, in a clean clone with the same command before and after
+(`coverage run -m pytest -q`, Python 3.12, Windows, no weights, no
+`dataset/`, pyarrow and Pillow installed): **1,089 pass, 28 skip of 1,117
+before; 1,101 pass, 28 skip of 1,129 after** (20 of the skips are the
+theming browser tests, with no Playwright in that venv). Coverage stays
+100%: 4,726 statements and 1,508 branches before, 4,723 and 1,506 after,
+nothing missed. With Python 3.14 and Playwright (`tools/refresh_figures.py`,
+which rewrote the page, README and CONTRIBUTING figures): 1,122 pass, 7 skip.
+All three published pages and the Flask dashboard load in headless Chromium
+with no console error, and the dashboard's own POST still gets through.
+
+### Bugs fixed
+
+| # | Class | Where | What happened | Fix |
+|---|---|---|---|---|
+| 1 | integration, runtime | `analysis/analytics.py` `iter_sample_paths` | Read a folder's id with `int()`, the rule the fourth pass removed elsewhere. Folders training skips (`" 5_"`, `"+5_"`, `"-1_"`, a non-ASCII digit) were analysed and embedded into user 5's SFace centroid while LBPH never saw them, and a 20-digit id ended every analysis with "Python int too large to convert to SQLite INTEGER". | `paths.folder_id()`, like training and id allocation. |
+| 2 | runtime (input) | `pipeline/traits.py` `to_bgr` | `IMREAD_UNCHANGED` keeps a 16-bit PNG 16-bit; the Haar cascade asserts on it and `scan()` has no per-file guard, so one such sample ended the whole analysis. | uint16 is scaled to uint8. |
+| 3 | runtime, duplicate code | `app.py` `json_safe`, `fairness_benchmark.json_ready` | numpy 2's `longdouble.item()` is another longdouble (on Windows too), so `json_safe` recursed until `RecursionError` and the report's copy handed json.dump a value it refused. The fourth pass's "not verifiable here" item. | One helper, `core/jsonsafe.py`, which reads a longdouble as a float; both callers import it. |
+| 4 | security (CSRF) | `app.py` `_cross_site` | A page on another localhost port is "same-site" to the browser and has a loopback Origin, so neither check refused it: a notebook or dev server could drive the camera. | `Sec-Fetch-Site: same-site` is refused too; this app's page is always same-origin. |
+| 5 | security (deserialisation) | `tools/scale_benchmark.py` | `np.load(..., allow_pickle=True)` on a gallery that defaults to the shared temp directory; an object array ran what it named. Nothing in the gallery needs pickle. | `allow_pickle=False`. |
+| 6 | documentation | `README.md` | Said the age band is +/-6 years, right ~40% of the time. The code shows +/-2 (`AGE_BAND_YEARS`, "by request"), right 10%. | README corrected; a test compares the two. |
+
+### Smells
+
+- **Duplicate code / shotgun surgery:** the two JSON helpers (bug 3) and the
+  two folder-id parsers (bug 1) are one each now.
+- **Misleading comment:** `landmarks.py` had the eye-aspect-ratio note above
+  `CLOSED` (closed *outlines*), with `CLOSED`'s own comment between them.
+- **Oddball solution:** `np.vstack([x])` of one array in `derived_points`.
+- Looked at and left: `guidance.instruction`'s ordering (the first audit's
+  reasons still hold), the `CONFIDENCE_THRESHOLD` aliases (tests pin them so
+  `analyze_faces`' "attendance.py has ..." line stays true), the two CLI
+  `_open_camera` copies (tests replace `cv2.VideoCapture` with a one-argument
+  stub, so routing them through `camera.open_default_camera` is a test
+  change as much as a code one), and `camera.retrain` reading the dataset
+  twice (once to count, once in `train_model.train`).
+
+### Maintenance types
+
+- **Corrective:** bugs 1, 2, 3, 6.
+- **Adaptive:** `actions/checkout` v5 -> v7 and `actions/setup-python` v6 ->
+  v7 (their breaking changes touch inputs these workflows do not use); a
+  Python 3.14 leg in the push job, the version the figures are measured with,
+  so the statement-count check runs in CI instead of skipping.
+- **Preventive:** bugs 4 and 5 (no exploit observed), and the README guard.
+- **Perfective:** the landmarks comments.
+
+### Left for the owner
+
+- Python 3.10 reached end of life in October 2026 and is still in the
+  matrix and on the README badge.
+- `traits.AGE_CAVEAT` still quotes the +/-6-year figure (true, ~40%) beside a
+  +/-2-year range that shows its own 10%; whether to reword it is a copy
+  decision.
+- MediaPipe tasks-vision is pinned at 0.10.14 on the camera page; moving it
+  means a rebuild through `tools/build_static.py --prove`.
+- Without Fetch Metadata (older browsers) a page on another local port is
+  still let through: its Origin is a loopback name, and that check ignores
+  the port. Comparing the Origin's port with the Host's would close it, but
+  the existing tests post a `:5001` Origin to a portless test-client Host.
+
 ## 2026-10-11: sixth pass (CI coverage)
 
 The gap between what CI measured and what this machine measured. CI ("Python

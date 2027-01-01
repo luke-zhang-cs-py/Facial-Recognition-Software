@@ -76,7 +76,8 @@ FOLDER_NAME_MAX = 64
 # when that part is ASCII digits and nothing else. train_model parsed it with
 # int(), which also takes " 5", "+5" and "-1"; folder_ids used str.isdigit(),
 # which refuses those but takes digits like "²" that int() then rejects. Both
-# now ask folder_id().
+# now ask folder_id(), and so does analytics.iter_sample_paths, which feeds
+# the SFace gallery and kept its own int() until December 2026.
 #
 # Leading zeros are allowed: "05_Ada" is id 5. user_folder() never writes one,
 # but both readers have always read it as 5, and refusing it now would drop a

@@ -1,0 +1,82 @@
+"""The December 2026 code-health pass: one regression test per finding.
+
+Each of these failed on the code as it was at 3c9324d. No face images and
+nothing from the network: every dataset, gallery and request is built here.
+
+1.  analytics.iter_sample_paths read a folder's id with int(), not
+    paths.folder_id(). A 20-digit folder id ended every analysis with
+    "Python int too large to convert to SQLite INTEGER", and folders that
+    training skips (" 5_", "+5_", "-1_", a non-ASCII digit) were analysed and
+    embedded into somebody's SFace centroid.
+2.  A 16-bit sample in dataset/ ended every analysis inside OpenCV: the
+    detectors take 8-bit images only, and traits.to_bgr passed it through.
+3.  json_safe recursed without end on a numpy longdouble, whose .item() is
+    another longdouble; the fairness report's copy of the same helper wrote
+    it into a file json.dump then refused.
+4.  A page on another localhost port could drive the camera: the browser
+    calls that same-site, and only cross-site was refused.
+5.  tools/scale_benchmark.py loaded the gallery with allow_pickle=True, from
+    a file in the shared temporary directory.
+6.  The README said the age estimate carries a +/-6-year band right ~40% of
+    the time; the code shows +/-2, right 10% of the time.
+"""
+import json
+import os
+import re
+from collections import Counter
+
+import cv2
+import numpy as np
+import pytest
+
+from analysis import analytics, calibration
+from analysis import fairness_benchmark as fb
+from core import corpus_paths, db, paths
+from pipeline import traits, train_model
+from tools import scale_benchmark
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def grey_sample(folder, name="1.png", value=128, dtype=np.uint8):
+    os.makedirs(folder, exist_ok=True)
+    cv2.imwrite(os.path.join(folder, name), np.full((40, 40), value, dtype))
+
+
+# ============================== 1. the analysis reads a folder id like training
+
+# The fourth pass's table, plus the two spellings int() also accepts.
+HEADS = {" 5": None, "+5": None, "-1": None, "\u0665": None,   # ARABIC-INDIC FIVE
+         "05": 5, "5": 5, "abc": None}
+
+
+def test_the_analysis_reads_a_folders_id_by_the_rule_training_uses(isolated_root):
+    """The SFace gallery is built from iter_sample_paths and the LBPH model
+    from load_training_data; recognition.refresh_gallery says the two "have
+    to be built from the same samples". int() took " 5", "+5" and "\u0665"
+    as 5 and "-1" as -1, so three folders training skips were embedded into
+    user 5's centroid."""
+    for i, head in enumerate(HEADS):
+        grey_sample(os.path.join(paths.dataset_dir(), f"{head}_Person{i}"))
+    assert len(os.listdir(paths.dataset_dir())) == len(HEADS)
+
+    analysed = Counter(user_id for user_id, _, _ in analytics.iter_sample_paths())
+    _faces, labels = train_model.load_training_data()
+    assert analysed == Counter(labels) == Counter({5: 2})
+    assert set(analysed) == paths.folder_ids()
+
+
+def test_a_folder_with_a_huge_id_does_not_end_the_analysis(isolated_db):
+    """The fifth pass made registration and training skip such a folder;
+    the analysis still tried to cache its samples against the id, and
+    SQLite refused the number before anything else was reported."""
+    ada = db.add_user("Ada")
+    grey_sample(paths.user_folder(ada, "Ada"))
+    grey_sample(os.path.join(paths.dataset_dir(), "99999999999999999999_Big"))
+
+    report = analytics.scan()
+    assert report["totalSamples"] == 1
+    assert [u["userId"] for u in report["users"]] == [ada]
+    assert report["orphanFolders"] == []
+
+

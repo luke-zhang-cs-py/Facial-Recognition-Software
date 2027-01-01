@@ -136,8 +136,8 @@ grouping down once, and the structural tests read it from there.
   failure is "no face detected", not a guess at what somebody is wearing. Brims
   and dark lenses do occlude, so those are named, and only when detection is
   actually failing.
-- **Age** is one figure with a ±6-year band, shown *with how often that band is
-  right, which is ~40%* — MAE 12.4 years over 10,946 faces. **Gender** guesses
+- **Age** is one figure with a ±2-year band, shown *with how often that band is
+  right, which is 10%* — MAE 12.4 years over 10,946 faces. **Gender** guesses
   apparent presentation from pixels and says nothing about identity. Both
   softmax over a fixed label set, so they label *anything* confidently,
   including a black frame; the readout suppresses them when no face is found.

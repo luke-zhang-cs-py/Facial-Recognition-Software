@@ -213,3 +213,18 @@ def test_the_scale_benchmark_never_unpickles_the_gallery(tmp_path, monkeypatch):
     assert UNPICKLED == []
 
 
+# ============================================= 6. the README's age figures
+
+def test_the_readme_quotes_the_age_band_the_code_shows():
+    """calibration.AGE_BAND_YEARS is 2, "set to 2 years by request", and
+    every surface that shows the range shows its coverage with it. The
+    README still described the band it replaced."""
+    with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as handle:
+        readme = handle.read()
+    band = re.search(r"\u00b1(\d+)-year band", readme)
+    share = re.search(r"how often that band is\s+right, which is ~?(\d+)%",
+                      readme)
+    assert band and share, "the README no longer states the age band"
+    k = calibration.AGE_BAND_YEARS
+    assert int(band.group(1)) == k
+    assert int(share.group(1)) == round(100 * calibration.age_band_coverage(k))

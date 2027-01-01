@@ -80,3 +80,28 @@ def test_a_folder_with_a_huge_id_does_not_end_the_analysis(isolated_db):
     assert report["orphanFolders"] == []
 
 
+# ============================================ 2. a 16-bit sample in dataset/
+
+def test_to_bgr_hands_back_eight_bits_from_a_sixteen_bit_image():
+    bgr, grey = traits.to_bgr(np.full((10, 10), 65535, np.uint16))
+    assert bgr.dtype == np.uint8 and bgr.shape == (10, 10, 3)
+    assert grey is True and int(bgr.max()) == 255
+    colour, grey = traits.to_bgr(np.zeros((10, 10, 3), np.uint16))
+    assert colour.dtype == np.uint8 and grey is True
+
+
+def test_a_sixteen_bit_sample_does_not_end_the_analysis(isolated_db):
+    """analytics reads samples with IMREAD_UNCHANGED, so a 16-bit PNG stays
+    16-bit, and the Haar cascade asserts on anything but 8-bit. scan() has
+    no per-file guard, so one such file ended the whole report."""
+    ada = db.add_user("Ada")
+    grey_sample(paths.user_folder(ada, "Ada"), value=30000, dtype=np.uint16)
+    assert cv2.imread(os.path.join(paths.user_folder(ada, "Ada"), "1.png"),
+                      cv2.IMREAD_UNCHANGED).dtype == np.uint16
+
+    report = analytics.scan()
+    assert report["totalSamples"] == 1
+    # 30000 of 65535 is the same level as 117 of 255.
+    assert report["users"][0]["brightness"]["mean"] == pytest.approx(117, abs=1)
+
+

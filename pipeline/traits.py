@@ -136,9 +136,15 @@ AGE_CAVEAT = (
 # ------------------------------------------------------------------ helpers
 
 def to_bgr(img):
-    """Accept grey or colour, always hand back 3-channel BGR."""
+    """Accept grey or colour, always hand back 3-channel 8-bit BGR."""
     if img is None:
         return None, False
+    # IMREAD_UNCHANGED (see below) also keeps a 16-bit PNG 16-bit, and the
+    # Haar cascade and the networks take 8-bit images only: one such file in
+    # dataset/ ended the whole analysis inside OpenCV. Scaled, not clipped,
+    # so the picture is the same one at a coarser depth.
+    if img.dtype == np.uint16:
+        img = cv2.convertScaleAbs(img, alpha=255.0 / 65535.0)
     if img.ndim == 2:
         return cv2.cvtColor(img, cv2.COLOR_GRAY2BGR), True
     if img.ndim == 3 and img.shape[2] == 1:

@@ -105,3 +105,38 @@ def test_a_sixteen_bit_sample_does_not_end_the_analysis(isolated_db):
     assert report["users"][0]["brightness"]["mean"] == pytest.approx(117, abs=1)
 
 
+# ======================================== 3. json_safe and a numpy longdouble
+
+def test_json_safe_terminates_on_a_longdouble():
+    """numpy 2 hands a longdouble back from .item() -- on this Windows
+    machine as well as on Linux -- so unwrapping it recursed until Python
+    gave up."""
+    import app as web
+    assert isinstance(np.longdouble(1.5).item(), np.generic), (
+        "this numpy unwraps a longdouble; the test no longer reaches the case")
+    assert web.json_safe(np.longdouble(1.5)) == 1.5
+    assert web.json_safe({"x": [np.longdouble("inf")]}) == {"x": [None]}
+
+
+def test_json_safe_keeps_what_it_always_did():
+    import app as web
+    data = {"a": np.float32(1.5), "b": (np.bool_(True), float("-inf")),
+            "c": [np.int16(3), float("nan")], "d": "x",
+            "e": np.array([1.0, np.nan])}
+    assert web.json_safe(data) == {"a": 1.5, "b": [True, None],
+                                   "c": [3, None], "d": "x",
+                                   "e": [1.0, None]}
+
+
+def test_the_app_and_the_fairness_report_share_one_helper():
+    """There were two copies, json_safe in app.py and json_ready here, and
+    the longdouble fix would have had to be made twice."""
+    import app as web
+    from core import jsonsafe
+    assert web.json_safe is jsonsafe.json_safe
+    assert fb.json_safe is jsonsafe.json_safe
+    assert not hasattr(fb, "json_ready")
+    json.dumps(fb.json_safe({"disparity": np.longdouble(2.5)}),
+               allow_nan=False)
+
+

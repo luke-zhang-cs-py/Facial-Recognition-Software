@@ -301,8 +301,10 @@ def test_analyse_sample_skips_files_with_nothing_sampled(tmp_path, monkeypatch):
     assert opened == [files[0]], "the second file had nothing sampled"
 
 
-def test_json_ready():
+def test_the_report_is_made_json_safe():
+    """json_ready, the report's own copy of app.json_safe, is now
+    core/jsonsafe.py, shared with the web responses."""
     data = {"a": np.float32(1.5), "b": (np.bool_(True), float("-inf")),
             "c": [np.int16(3), float("nan")], "d": "x"}
-    assert fb.json_ready(data) == {"a": 1.5, "b": [True, None],
-                                   "c": [3, None], "d": "x"}
+    assert fb.json_safe(data) == {"a": 1.5, "b": [True, None],
+                                  "c": [3, None], "d": "x"}

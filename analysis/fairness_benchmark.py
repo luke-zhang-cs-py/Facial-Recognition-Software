@@ -42,6 +42,11 @@ import numpy as np
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, BASE_DIR)
 
+# The report goes through the same helper as the web responses: an infinite
+# disparity becomes null rather than the bare token Infinity, which no strict
+# JSON parser accepts, and a numpy boolean stays a boolean.
+from core.jsonsafe import json_safe                  # noqa: E402
+
 # FairFace's class orders, used when the corpus does not carry names.
 DEFAULT_NAMES = {
     "race": ['East Asian', 'Indian', 'Black', 'White', 'Middle Eastern',
@@ -204,27 +209,6 @@ def warn_empty_groups(sampled, analysed, names, what):
                   "so it is missing from the results below")
 
 
-def json_ready(obj):
-    """The report as strict JSON values.
-
-    A disparity is infinite whenever the best group's rate is zero -- common
-    on a rare flag -- and json.dump wrote that as `Infinity`, which a browser
-    or jq rejects along with the rest of the file. Non-finite numbers become
-    null (the console line still prints "inf"), and numpy scalars become the
-    Python value they hold rather than going through `default=float`, which
-    wrote a boolean as 1.0.
-    """
-    if isinstance(obj, dict):
-        return {k: json_ready(v) for k, v in obj.items()}
-    if isinstance(obj, (list, tuple)):
-        return [json_ready(v) for v in obj]
-    if isinstance(obj, np.generic):
-        obj = obj.item()
-    if isinstance(obj, float) and not np.isfinite(obj):
-        return None
-    return obj
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--corpus", required=True, help="directory containing .parquet files")
@@ -328,7 +312,7 @@ def main():
         with open(args.json, "w", encoding="utf-8") as fh:
             # allow_nan=False: an infinite disparity was written as the bare
             # token Infinity, which no strict JSON parser accepts.
-            json.dump(json_ready(report), fh, indent=2, allow_nan=False)
+            json.dump(json_safe(report), fh, indent=2, allow_nan=False)
         print(f"\nwrote {args.json}")
     return 1 if biased else 0
 

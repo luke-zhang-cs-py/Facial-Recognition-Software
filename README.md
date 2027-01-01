@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/luke-zhang-cs-py/Facial-Recognition-Software/actions/workflows/python-package.yml/badge.svg)](https://github.com/luke-zhang-cs-py/Facial-Recognition-Software/actions/workflows/python-package.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.12-blue.svg)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.12%20%7C%203.14-blue.svg)](https://www.python.org/)
 
 A local attendance system: OpenCV reads the webcam, recognises enrolled faces,
 and logs each one to SQLite. Nothing leaves the machine.
@@ -115,7 +115,8 @@ A tilted camera costs more than a dim room.
 
 ```
 app.py        the Flask entry point, and the only module left in the root
-core/         paths, vision constants, the database, the model loaders
+core/         paths, vision constants, the database, the model loaders,
+              JSON-safe numbers
 pipeline/     the capture path: camera, traits, landmarks, liveness,
               guidance, recognition, training
 analysis/     enrollment quality, threshold sweeps, calibration, fairness
@@ -136,8 +137,8 @@ grouping down once, and the structural tests read it from there.
   failure is "no face detected", not a guess at what somebody is wearing. Brims
   and dark lenses do occlude, so those are named, and only when detection is
   actually failing.
-- **Age** is one figure with a ±6-year band, shown *with how often that band is
-  right, which is ~40%* — MAE 12.4 years over 10,946 faces. **Gender** guesses
+- **Age** is one figure with a ±2-year band, shown *with how often that band is
+  right, which is 10%* — MAE 12.4 years over 10,946 faces. **Gender** guesses
   apparent presentation from pixels and says nothing about identity. Both
   softmax over a fixed label set, so they label *anything* confidently,
   including a black frame; the readout suppresses them when no face is found.
@@ -153,7 +154,7 @@ grouping down once, and the structural tests read it from there.
 pytest -q
 ```
 
-1,117 tests, 100% of 4,726 statements, needing no webcam, no weights and no
+1,129 tests, 100% of 4,723 statements, needing no webcam, no weights and no
 corpus. Tests that need a real face use a sample frame if one is present and
 **skip** rather than asserting against a synthetic one, because a face a
 detector accepts cannot be faked convincingly enough to be evidence.

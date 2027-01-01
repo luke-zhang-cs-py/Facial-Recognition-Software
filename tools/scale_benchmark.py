@@ -39,13 +39,19 @@ def load_gallery():
     The corpus is several GB and is not in the repository, so its absence is
     the ordinary state of a fresh clone rather than something worth a
     traceback.
+
+    Without pickle. build_gallery writes string labels and float vectors,
+    neither of which needs it, and the file sits in the system temporary
+    directory by default, where any user of the machine can put one:
+    allow_pickle=True ran whatever an object array in it named. An object
+    array is now refused with numpy's ValueError.
     """
     path = gallery_path()
     if not os.path.exists(path):
         sys.exit(f"No gallery at {path}\n"
                  f"Build one first:  python tools/build_gallery.py\n"
                  f"Or point CASIA_DIR at an existing one.")
-    return np.load(path, allow_pickle=True)
+    return np.load(path, allow_pickle=False)
 
 
 # The gallery sizes to measure at, smallest first. The corpus decides how far

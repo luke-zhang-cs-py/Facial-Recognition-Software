@@ -95,16 +95,22 @@ INTENDED_SAMPLES = 30
 # --------------------------------------------------------------- collecting
 
 def iter_sample_paths():
-    """Yield (user_id, folder_label, path) for every image under dataset/."""
+    """Yield (user_id, folder_label, path) for every image under dataset/.
+
+    A folder's id is paths.folder_id(), the rule training and id allocation
+    use. This read it with int(), which also takes " 5", "+5", "-1" and
+    non-ASCII digits, and any number of digits: the SFace gallery was built
+    from folders the LBPH model skipped, and a 20-digit id ended every
+    analysis when SQLite refused it (notes/CODE_AUDIT.md, December 2026).
+    """
     if not os.path.isdir(paths.dataset_dir()):
         return
     for folder in sorted(os.listdir(paths.dataset_dir())):
         full = os.path.join(paths.dataset_dir(), folder)
         if not os.path.isdir(full):
             continue
-        try:
-            user_id = int(folder.split("_")[0])
-        except ValueError:
+        user_id = paths.folder_id(folder)
+        if user_id is None:
             continue
         for name in sorted(os.listdir(full)):
             path = os.path.join(full, name)

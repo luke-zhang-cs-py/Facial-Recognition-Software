@@ -106,11 +106,11 @@ PARTS = {
     "lipInner": list(range(*LIP_INNER)),
 }
 
-# Eye aspect ratio below this reads as a closed eye (Soukupova & Cech 2016
-# use ~0.2 for blink detection; enrollment can afford to be a little stricter).
 # Features that form a closed loop, so their outline joins up.
 CLOSED = {"eyeRight", "eyeLeft", "lipOuter", "lipInner"}
 
+# Eye aspect ratio below this reads as a closed eye (Soukupova & Cech 2016
+# use ~0.2 for blink detection; enrollment can afford to be a little stricter).
 EAR_CLOSED = 0.19
 # Mouth aspect ratio above this is an open mouth, which distorts the lower face.
 MAR_OPEN = 0.45
@@ -195,7 +195,7 @@ def derived_points(points):
     cheek_r_low = (p[NOSE_RIGHT] + p[JAW_RIGHT_LOW]) / 2.0
     cheek_l_low = (p[NOSE_LEFT] + p[JAW_LEFT_LOW]) / 2.0
 
-    brow = np.vstack([p[slice(*BROWS)]])
+    brow = p[slice(*BROWS)]
     forehead = brow + up * (FOREHEAD_RISE * interocular)
 
     return {

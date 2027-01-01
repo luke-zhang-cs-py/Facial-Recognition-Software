@@ -23,13 +23,16 @@ jobs:
     timeout-minutes: 15
     strategy:
       matrix:
-        python-version: ['3.10', '3.12']
+        # 3.14 is what this project is developed and its figures measured on
+        # (docs/index.html, MEASURED_WITH): on it, test_published_figures'
+        # statement counts are checked here too instead of skipping.
+        python-version: ['3.10', '3.12', '3.14']
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip

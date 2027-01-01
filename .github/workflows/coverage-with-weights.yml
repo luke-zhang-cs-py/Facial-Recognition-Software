@@ -24,7 +24,7 @@ permissions:
 jobs:
   offline:
     # The normal CI job, called rather than copied. It uploads
-    # coverage-offline-py3.10 and coverage-offline-py3.12.
+    # coverage-offline-py3.10, -py3.12 and -py3.14; the combine step reads 3.12.
     uses: ./.github/workflows/python-package.yml
 
   weights:
@@ -35,13 +35,13 @@ jobs:
     # cold cache adds the download.
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Set up Python 3.12
         # One version, the one the combine step reports with: coverage's
         # statement and branch counts differ between interpreters, so data from
         # two of them does not combine cleanly.
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
           cache: pip
@@ -121,9 +121,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 

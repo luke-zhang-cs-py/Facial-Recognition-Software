@@ -140,3 +140,41 @@ def test_the_app_and_the_fairness_report_share_one_helper():
                allow_nan=False)
 
 
+# ========================================= 4. another local port, same site
+
+@pytest.fixture
+def client(isolated_db):
+    import app as web
+    web.app.config["TESTING"] = True
+    return web.app.test_client()
+
+
+def test_a_page_on_another_local_port_cannot_post(client, monkeypatch):
+    """localhost:8888 and localhost:5001 are the same site to a browser, so
+    Sec-Fetch-Site says "same-site", not "cross-site", and the Origin's host
+    is a loopback name. Any other server on this machine -- a notebook, a
+    dev server, one of the other Flask apps -- could start the camera,
+    register somebody or retrain. This app's own page is always
+    same-origin."""
+    import app as web
+    seen = []
+    monkeypatch.setattr(web.camera, "set_traits_enabled", seen.append)
+    r = client.post("/api/traits", json={"enabled": False},
+                    headers={"Origin": "http://localhost:8888",
+                             "Sec-Fetch-Site": "same-site"})
+    assert r.status_code == 403
+    assert r.get_json()["error"] == "Cross-site requests are refused."
+    assert seen == []
+
+
+@pytest.mark.parametrize("site", ["same-origin", "none"])
+def test_the_page_itself_and_a_typed_request_still_post(client, monkeypatch,
+                                                        site):
+    import app as web
+    monkeypatch.setattr(web.camera, "set_traits_enabled", lambda on: None)
+    r = client.post("/api/traits", json={"enabled": True},
+                    headers={"Origin": "http://127.0.0.1:5001",
+                             "Sec-Fetch-Site": site})
+    assert r.status_code == 200
+
+

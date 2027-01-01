@@ -122,8 +122,17 @@ def json_body():
 # * DNS rebinding. A hostile name that re-resolves to 127.0.0.1 makes this
 #   server same-origin with that site, which can then read /api/report and
 #   /video_feed. The Host header still carries the hostile name.
+#
+# A third, closed in December 2026: another server on this machine. A page
+# on localhost:8888 posting to localhost:5001 has a loopback Origin, and the
+# browser calls it "same-site" (ports do not count), so neither check above
+# refused it -- a notebook or a dev server rendering something hostile could
+# drive the camera. This app's own page is always "same-origin", and a typed
+# URL or a bookmark is "none", so "same-site" is refused as well. A browser
+# that sends no Fetch Metadata still gets only the Origin check.
 LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "[::1]"}
 STATE_CHANGING = {"POST", "PUT", "PATCH", "DELETE"}
+FOREIGN_FETCH_SITES = {"cross-site", "same-site"}
 
 
 def _hostname(host):
@@ -135,7 +144,7 @@ def _hostname(host):
 
 
 def _cross_site():
-    if request.headers.get("Sec-Fetch-Site", "").lower() == "cross-site":
+    if request.headers.get("Sec-Fetch-Site", "").lower() in FOREIGN_FETCH_SITES:
         return True
     origin = request.headers.get("Origin")
     if origin is None:

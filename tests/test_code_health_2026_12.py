@@ -178,3 +178,38 @@ def test_the_page_itself_and_a_typed_request_still_post(client, monkeypatch,
     assert r.status_code == 200
 
 
+# =================================== 5. the scale benchmark never unpickles
+
+UNPICKLED = []
+
+
+def _unpickled(tag):
+    UNPICKLED.append(tag)
+    return tag
+
+
+class Payload(object):
+    """Runs _unpickled when it is unpickled: a stand-in for any callable."""
+
+    def __reduce__(self):
+        return (_unpickled, ("ran",))
+
+
+def test_the_scale_benchmark_never_unpickles_the_gallery(tmp_path, monkeypatch):
+    """The gallery sits under the system temporary directory by default,
+    which every user of a machine can write to. Its labels are strings, so
+    nothing in it needs pickle; allow_pickle=True let an object array run
+    whatever it named on load."""
+    monkeypatch.setenv("CASIA_DIR", str(tmp_path / "casia"))
+    path = corpus_paths.gallery_path()
+    os.makedirs(os.path.dirname(path))
+    labels = np.empty(1, dtype=object)
+    labels[0] = Payload()
+    np.savez(path, labels=labels, vecs=np.zeros((1, 128), np.float32))
+    del UNPICKLED[:]
+
+    with pytest.raises(ValueError, match="allow_pickle"):
+        scale_benchmark.main()
+    assert UNPICKLED == []
+
+
